@@ -13,14 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout SHA-256 repository
-        shell: bash
-        run: |
-          git init --object-format=sha256 .
-          git config --local gc.auto 0
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --no-tags --depth=1 origin "${GITHUB_REF}"
-          git checkout --detach FETCH_HEAD
-      - uses: actions/setup-node@v4
+        uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3, SHA-256 support
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, Node 24
         with:
           node-version: 24
           cache: npm

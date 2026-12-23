@@ -35,8 +35,9 @@ export async function withWorkspaceTransaction<T>(principal: WorkspacePrincipal,
     if (error && typeof error === "object" && "code" in error && (error.code === "23505" || error.code === "23514")) throw new WorkspaceConflictError();
     if (error instanceof WorkspaceConflictError) throw error;
     const errorCode = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : undefined;
-    const errorMessage = error instanceof Error ? error.message.replace(/\s+/g, " ").slice(0, 240) : undefined;
-    console.error("Workspace database operation failed", { errorType: error instanceof Error ? error.name : "UnknownError", errorCode, errorMessage });
+    // Database messages can contain values from rejected SQL parameters. Keep
+    // operational logs to stable type/code fields and return a generic error.
+    console.error("Workspace database operation failed", { errorType: error instanceof Error ? error.name : "UnknownError", errorCode });
     throw new Error("Workspace operation failed.");
   } finally {
     client.release();

@@ -1,13 +1,13 @@
 # AXIOM final judge-readiness report
 
-**Review date:** 2026-12-23
+**Review date:** 2026-12-24
 **Scope:** Final release-readiness pass within the existing five-mission project. No new product capability, deployment, or chain transaction was initiated.
 
 ## Executive assessment
 
 AXIOM has a coherent working website, a documented governance workflow, protected PostgreSQL/RLS architecture, automated tests, a Soroban contract, and a real confirmed Testnet anchor that was queried directly during this review. The strongest judge evidence is the existing transaction plus the independent verifier and the clearly stated boundary between commitment integrity and truth/payment execution.
 
-This package has completed the locally actionable authenticated release checks and the authorized first public release. The supplied repository is public, main is published, the remote clean clone passed, and GitHub Actions passed after adapting checkout to the repository's SHA-256 object format. Root license ownership/provenance is still unconfirmed, and the DoraHacks primary rules pages were inaccessible to the web verifier. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence.
+This package has completed the locally actionable authenticated release checks and the authorized public release closeout. The supplied repository is public, `main` is published, the 154-path manifest matches the tracked tree, the SHA-256 clean clone passed, and GitHub Actions passed with official SHA-256-capable checkout and Node 24 actions. Root license ownership/provenance is still unconfirmed. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence. Bangladesh participation and XLM prize receipt remain unconfirmed and require owner action.
 
 The public repository is https://github.com/sahariar-nur/axiom-financial-black-box. No DoraHacks submission is claimed.
 
@@ -15,19 +15,28 @@ The public repository is https://github.com/sahariar-nur/axiom-financial-black-b
 
 Three read-only reviewers rechecked the final manifest, CI, license metadata, and secret boundaries. The lead review also completed a legitimate Admin/Auth0 browser session against the protected runtime and incorporated the resulting route, proof-export, and responsive observations. No reviewer edited project files.
 
-## Competition requirements checked 2026-12-23
+## Competition requirements checked 2026-12-24
 
 | Requirement | Finding | Source / confidence |
 |---|---|---|
-| Dates / deadline | Rise In lists Dec 14–29, 2026 and apply-by Dec 29. Exact closing time and timezone are not shown in the accessible primary page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), primary, date confirmed; time unverified. |
-| Public open-source repository | DoraHacks rules/detail pages were inaccessible to the web verifier. Do not claim this exact requirement as confirmed from primary source in this pass. | [DoraHacks detail](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), attempted 2026-12-23, unavailable. |
-| Stellar deployment evidence | Rise In describes the event as an open Stellar hackathon and the project has a direct Testnet transaction. Exact DoraHacks rules wording around transaction hashes/contract IDs could not be checked. | [Rise In](https://www.risein.com/programs/stellar-hacks-full-orbit); direct RPC check described below. |
+| Dates / deadline | Official rules encode `2026-12-29T20:00:00Z`, which is December 30, 2026 at 02:00 Asia/Dhaka. Submissions open December 14; late submissions are not accepted. The DoraHacks countdown is the official clock. | [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), [details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). |
+| Public source, Stellar evidence, and run instructions | Required: a public source repository; something running on Stellar Testnet or Mainnet with contract IDs or transaction hashes; and clear run instructions or a live link. Demo video is optional. AXIOM meets the source, Testnet evidence, and run-instruction portions. | [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules); repository and direct RPC evidence below. |
 | README/run instructions | README now includes quickstart, environment requirements, verification commands, architecture and honest limitations. The exact 154-path public clean clone passed the documented build checks. | Local and public clean-source verification. |
-| Judging weights / tie-break | Unverified from accessible primary source. No third-party mirror is treated as authoritative. | DoraHacks rules/detail access failure. |
-| Only hackathon-period work eligible | Unverified from accessible primary source. Existing product predates this event; eligibility of prior work must not be assumed. | DoraHacks rules/detail access failure. |
-| Prize / eligibility | Rise In lists $10,000 in XLM for top ten and places 1–10. The complete participant, location, age, identity, tax, and payout eligibility terms were not accessible in the primary rules page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), partial primary confirmation. |
+| Judging weights / tie-break | Working Product 30, Innovation 25, Market Fit 25, Code Quality 20; judges clone/build/run and check on-chain references; unconfirmable claims count as not done; ties go to the higher Working Product score. | [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules). |
+| Only hackathon-period work eligible | Only work done during the submission period is scored, and the repository as it stood at the deadline is judged. AXIOM has substantial pre-existing baseline work; the provenance note separates it from work recorded during Dec 14–29. | [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules); [provenance](SUBMISSION_PERIOD_PROVENANCE.md). |
+| Prize / eligibility | Prizes are valued in USD and paid in XLM. Rules require legal majority, sanctions screening, identity and tax documents, a controlled Stellar address, and completion within 14 days; no prize is paid where payment would break sanctions or other laws. | [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules). |
 
-Because the official rules page could not be read, the deadline timezone, full eligibility conditions, exact rubric weights/tie-break, and work-period eligibility remain material unresolved competition facts. Confirm them directly on DoraHacks before submission.
+The official rules are now recorded above. Bangladesh participation and XLM receipt remain **UNCONFIRMED — OWNER ACTION REQUIRED**: Bangladesh Bank FEPD-2 Circular No. 09 (29 October 2026), Part-H, incorporates FE Circular No. 24 and reiterates restrictions on virtual assets, virtual currencies, and facilitating their exchange, transfer, or trading. This is not a legal conclusion about the owner's circumstances. Ask DoraHacks in writing whether a Bangladesh-resident participant may enter and receive the prize, whether any lawful compliant alternative exists, and what documents are required; obtain qualified Bangladeshi legal advice before accepting any crypto prize.
+
+### Unsent organizer inquiry draft
+
+> Hello DoraHacks team. I reside in Bangladesh and would like to clarify five points before submitting AXIOM: (1) may a Bangladesh-resident participant enter Stellar Hacks: Full Orbit? (2) can a Bangladesh-resident winner lawfully receive an XLM-denominated prize through your payout process? (3) is a lawful fiat or other compliant alternative available if XLM receipt is restricted locally? (4) which identity, tax, sanctions, and payment documents are required, and by what deadline? (5) does the organizer permit a pre-existing project foundation when all work completed during the submission period is clearly disclosed? Please confirm in writing. Thank you.
+
+This draft is prepared for the owner and has not been sent or published.
+
+### Deployment and demo requirements
+
+The official rules do not require a publicly hosted AXIOM website when judges can clone the public repository, follow clear setup instructions, and run the product. They require Stellar Testnet or Mainnet functionality with contract IDs or transaction hashes plus clear run instructions or a live link; a demo video is optional. AXIOM provides the confirmed Testnet transaction, README, and one-command website start instruction. An authenticated run requires judge-supplied PostgreSQL and Auth0 configuration described in `docs/PUBLIC_SETUP.md`; no public Auth0 credentials, database, or insecure demo bypass is claimed.
 
 ## Rubric assessment (internal, not a predicted judge score)
 
@@ -37,6 +46,14 @@ Because the official rules page could not be read, the deadline timezone, full e
 | Innovation | Distinct governance/evidence positioning around an agent-proposed financial action; Testnet commitment is real and scoped honestly. | No x402/MPP integration by design; judges may value direct payment innovation more. Product-market novelty has not been tested with users. |
 | Market fit | Plausible target profiles and interview hypotheses are documented without invented traction. | No interviews, pilot, customers, partnerships, quantified demand, or willingness-to-pay evidence. |
 | Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | The public repository has an honest initial commit plus a CI compatibility fix; GitHub Actions passed both application and contract jobs. |
+
+## Five-mission status
+
+1. **Mission 1 — Admin & Dashboard Access: COMPLETE WITH EVIDENCE.** Legitimate Admin/Auth0 browser flow passed against the protected local runtime. Operator and Auditor live identities were unavailable; role authorization, workspace isolation, and RLS remain covered by automated fixtures and tests.
+2. **Mission 2 — Live Stellar Testnet Anchor: COMPLETE WITH PRESERVED EVIDENCE.** The existing transaction is `SUCCESS` at ledger `6402452`, its contract event matches the commitment, and no new transaction was submitted during this closeout.
+3. **Mission 3 — Independent Proof Verification: COMPLETE WITH EVIDENCE.** The local chain verifier returned `status: verified` for the exported synthetic bundle and existing transaction. The verifier proves commitment and event integrity, not the truth of AI reasoning or payment execution.
+4. **Mission 4 — Browser Acceptance & Documentation: COMPLETE FOR OBSERVED SURFACES; MOBILE LIMITATION RECORDED.** Desktop and tablet Admin observations, landing/design-system routes, focus/reduced-motion CSS, and unauthenticated fallbacks were recorded. Live 390px and 360px browser journeys, and live Operator/Auditor identities, remain unverified in this environment.
+5. **Mission 5 — Hackathon Submission Readiness: READY WITH EXPLICIT OWNER BLOCKERS.** The public repository, exact manifest, clean clone, README, official competition facts, and passing CI are ready. The owner must resolve Bangladesh prize eligibility/payment with DoraHacks and qualified Bangladeshi counsel, then submit on DoraHacks.
 
 ## Feature evidence matrix
 
@@ -94,13 +111,13 @@ Read-only local browser check on 2026-12-23 used the running Next.js website. Th
 
 A legitimate existing Chrome profile with an active Auth0 tenant session completed the protected Admin flow on 2026-12-23 using the protected Auth0 runtime configuration. The browser verified the workspace summary and Admin role, agent list/detail and registration form, policy version/evaluation and simulation form, decision ledger, decision details, commitment/anchor presentation, Security Center, and proof export. The exported synthetic bundle was independently verified read-only against the existing Testnet transaction. No AXIOM-originated console exception or unexpected application error was observed in the inspected screens.
 
-The same Chrome window was checked at full desktop width and a snapped tablet-width layout. Decision details and Security Center retained readable hierarchy, semantic labels, visible controls, and no horizontal overflow at the tablet width; the source CSS includes the 760px and 480px responsive rules and reduced-motion handling. A separate live Operator or Auditor identity is not present: the workspace reports one active Admin member. Role restrictions remain verified by genuine authorization/RLS fixtures and 159 automated tests, without claiming live role-browser evidence. Screenshots were captured from real synthetic application screens during this review and were not added to the public tree because they contain workspace identifiers.
+The same Chrome window was checked at full desktop width and a snapped tablet-width layout. Decision details and Security Center retained readable hierarchy, semantic labels, visible controls, and no horizontal overflow at the tablet width; the source CSS includes the 760px and 480px responsive rules and reduced-motion handling. Live 390px and 360px browser journeys were not available in this environment and remain unverified; the CSS breakpoints are source evidence only. A separate live Operator or Auditor identity is not present: the workspace reports one active Admin member. Role restrictions remain verified by genuine authorization/RLS fixtures and 159 automated tests, without claiming live role-browser evidence. Screenshots were captured from real synthetic application screens during the earlier Admin review and were not added to the public tree because they contain workspace identifiers.
 
 ## Clean clone, CI, and tests
 
 - Git metadata: SHA-256 repository on branch `main`, tracking the supplied public `origin`. Initial release commit: `54458f5bdfc4b868f0c24a499525c27846186cdd951115f985253b75e65343c3`. Current CI fix commit: `b720ba523a802abafdcb6e4d43d93cfaedc3c0fa418bf7e1f61d140cc79a6fc5`. Final public verification docs commit: `db8ba93d5492e321d47678da03cff050b2a78fc5334aede2de4917570a921940`.
 - Public clean-clone reproducibility: **passed** from `https://github.com/sahariar-nur/axiom-financial-black-box.git` at the published release, in a new SHA-256 clone with no project environment file.
-- CI: `.github/workflows/ci.yml` runs the SHA-256-aware public checkout, Node 24 `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. GitHub Actions run [51413403075](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51413403075) passed both jobs.
+- CI: `.github/workflows/ci.yml` uses verified official `actions/checkout` v6.0.3 SHA-256 support and `actions/setup-node` v7.2.0 for Node 24, then runs `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. Latest GitHub Actions run [51413909914](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51413909914) passed both jobs. The action upgrade is pending a new post-closeout run.
 - Environment separation: CI runs ordinary deterministic source checks without Auth0/PostgreSQL secrets. Environment-specific integration checks stay local and require operator configuration.
 - Local test and dependency results: `npm ci` completed successfully and installed 207 packages. `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
 - Migration checksum/RLS: prior real-PostgreSQL result is documented; this release pass has not independently rerun it because current protected runtime configuration is not part of the repository environment.
@@ -120,7 +137,9 @@ An isolated temporary release copy containing exactly the final 154 manifest pat
 - `cargo test --workspace --locked`: passed 2/2.
 - Plain `cargo build --release --target wasm32v1-none` was rejected by `soroban-sdk` as unsupported without Stellar CLI metadata (exit 101). The supported `stellar contract build --package axiom-commitment-anchor --locked` then passed in the same clean copy using Stellar CLI 30.1.0, producing a 6,943-byte Wasm with SHA-256 `1bd1f3111af69c664540c65e225542d668dd1047d6d0017f2c3326fd3fa245dc5` and exports `anchor`, `get_anchor`.
 
-## License and repository readiness
+## Security residuals and repository readiness
+
+The closeout removed raw database error text from workspace transaction logs; only stable error type/code fields are retained. No critical authorization, RLS, cryptographic, outbox, or proof-verifier bypass was found. Distributed rate limiting/quotas remain deployment-specific, and live Operator/Auditor identities plus a fresh real-PostgreSQL migration run were not available in this environment.
 
 No root `LICENSE` or `NOTICE` is present, and the public history consists of the initial release plus the CI compatibility fix. `Cargo.toml` declares Apache-2.0 for the contract crate, but that alone cannot establish ownership of the website or all first-party files. Dependency source remains in package manager caches/lockfiles, and Soroban-generated build output is not part of source. No copied first-party source was positively identified in the files inspected, but the absence of contribution history prevents a reliable provenance review. The Apache 2.0 recommendation is not applied to the full project until ownership is confirmed. Third-party license notices should not be replaced or extended by AXIOM.
 
@@ -147,12 +166,12 @@ The published release contains exactly 154 manifest paths. The local `main` is c
 
 ## Remaining weaknesses and user-controlled actions
 
-1. Confirm the official DoraHacks close time/timezone, rule weights and tie-break, eligible participants and prize conditions, public repository requirements, Stellar evidence requirements, and work-period rule directly from DoraHacks.
-2. No GitHub action remains. The repository URL was supplied and the initial public push plus CI verification are complete.
+1. Ask DoraHacks in writing whether a Bangladesh-resident participant may enter and lawfully receive an XLM prize, whether a compliant alternative exists, and which identity/tax/payment documents apply. Obtain qualified Bangladeshi legal advice before accepting any crypto prize.
+2. Run and inspect one new GitHub Actions run after this workflow action upgrade; the latest pre-upgrade run was successful and is linked above.
 3. Confirm ownership/contribution provenance before applying Apache-2.0 to the complete project; retain third-party notices as required.
 4. The protected local Admin flow, decision detail, proof export, and independent verification passed during this gate; no public authenticated deployment is claimed.
 5. Produce real application screenshots using synthetic data. Never publish an exported proof bundle or personal information.
 6. Remote CI and public clean-clone verification are complete for the published repository.
 7. Collect real user interviews if market validation is desired. There is no feedback or adoption evidence today.
 
-The first public GitHub release and remote verification are complete. DoraHacks submission remains a separate user-controlled action.
+**Outcome: READY WITH EXPLICIT OWNER BLOCKERS.** The first public GitHub release and remote verification are complete. DoraHacks submission remains a separate owner-controlled action, and Bangladesh eligibility/payment remains unconfirmed.

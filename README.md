@@ -71,8 +71,8 @@ Decision details, policy versions, actor history, evidence reference keys, priva
 Prerequisites: Node.js 24 or newer, Rust toolchain compatible with `soroban-sdk = 30.1.0`, and a PostgreSQL instance. The full authenticated website requires the user's own Auth0 application and PostgreSQL roles/configuration. There is no completely offline authenticated setup. Never use production credentials in a demo.
 
 ```powershell
-git clone <public-repository-url>
-cd <repository-folder>
+git clone https://github.com/sahariar-nur/axiom-financial-black-box.git
+cd axiom-financial-black-box
 npm ci
 Copy-Item .env.example .env.local
 # Set up PostgreSQL and Auth0 values in your local environment, not in source control.
@@ -119,7 +119,7 @@ AXIOM targets fintech engineering teams, AI-agent platform builders, treasury an
 
 ## Competition status
 
-Stellar Hacks: Full Orbit is listed by Rise In as running Dec 14–29, 2026, with a $10,000 XLM pool for the top ten. The DoraHacks rules pages were not accessible to our web verification tool on 2026-12-23, so the exact close time/timezone, rubric weights and tie-breaker, eligibility/payment clauses, and hackathon-period work rule are marked unverified in the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-23). The public source repository is [sahariar-nur/axiom-financial-black-box](https://github.com/sahariar-nur/axiom-financial-black-box). No DoraHacks submission is claimed here.
+The official DoraHacks rules state that submissions open December 14, 2026 and close at `2026-12-29T20:00:00Z` (December 30, 2026 at 02:00 in Bangladesh, Asia/Dhaka); late submissions are not accepted. They require a public source repository, something running on Stellar Testnet or Mainnet with contract IDs or transaction hashes, and clear run instructions or a live link. A demo video is optional. Only work done during the submission period is scored, and the repository at the deadline is judged. The rubric is Working Product 30, Innovation 25, Market Fit 25, and Code Quality 20, with ties going to the higher Working Product score. Prizes are paid in XLM subject to identity, sanctions, tax, and legal checks. See the [official details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), and the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-24) for evidence and the unresolved Bangladesh eligibility/payment question. The public source repository is [sahariar-nur/axiom-financial-black-box](https://github.com/sahariar-nur/axiom-financial-black-box). No DoraHacks submission is claimed here.
 
 ## License and contribution provenance
 
