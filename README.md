@@ -119,11 +119,11 @@ AXIOM targets fintech engineering teams, AI-agent platform builders, treasury an
 
 ## Competition status
 
-Stellar Hacks: Full Orbit is listed by Rise In as running Dec 14–29, 2026, with a $10,000 XLM pool for the top ten. The DoraHacks rules pages were not accessible to our web verification tool on 2026-12-23, so the exact close time/timezone, rubric weights and tie-breaker, eligibility/payment clauses, and hackathon-period work rule are marked unverified in the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-23). The GitHub repository and DoraHacks submission have not been created or claimed here.
+Stellar Hacks: Full Orbit is listed by Rise In as running Dec 14–29, 2026, with a $10,000 XLM pool for the top ten. The DoraHacks rules pages were not accessible to our web verification tool on 2026-12-23, so the exact close time/timezone, rubric weights and tie-breaker, eligibility/payment clauses, and hackathon-period work rule are marked unverified in the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-23). The public source repository is [sahariar-nur/axiom-financial-black-box](https://github.com/sahariar-nur/axiom-financial-black-box). No DoraHacks submission is claimed here.
 
 ## License and contribution provenance
 
-The Rust workspace declares `Apache-2.0`, but this checkout has no Git metadata or root license file, so first-party ownership and contribution history could not be established. A root `LICENSE` is intentionally not added until provenance is confirmed. Third-party packages remain governed by their own licenses and lockfile metadata. See the readiness report for repository blockers.
+The Rust workspace declares `Apache-2.0`, but no root project license is applied because complete first-party ownership and contribution provenance are not established. The public repository now contains the initial release history; third-party packages remain governed by their own licenses and lockfile metadata. See the readiness report for the provenance limitation.
 
 ## Documentation
 

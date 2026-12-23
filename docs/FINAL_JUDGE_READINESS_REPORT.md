@@ -7,9 +7,9 @@
 
 AXIOM has a coherent working website, a documented governance workflow, protected PostgreSQL/RLS architecture, automated tests, a Soroban contract, and a real confirmed Testnet anchor that was queried directly during this review. The strongest judge evidence is the existing transaction plus the independent verifier and the clearly stated boundary between commitment integrity and truth/payment execution.
 
-This package has completed the locally actionable authenticated release checks. A local Git `main` branch is staged with no commit or public remote, so remote clean-clone and GitHub CI execution remain pending until the repository URL is supplied. Root license ownership/provenance is still unconfirmed, and the DoraHacks primary rules pages were inaccessible to the web verifier. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence.
+This package has completed the locally actionable authenticated release checks and the authorized first public release. The supplied repository is public, main is published, the remote clean clone passed, and GitHub Actions passed after adapting checkout to the repository's SHA-256 object format. Root license ownership/provenance is still unconfirmed, and the DoraHacks primary rules pages were inaccessible to the web verifier. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence.
 
-No GitHub URL, public repository, or DoraHacks submission is claimed. Nothing was pushed or published.
+The public repository is https://github.com/sahariar-nur/axiom-financial-black-box. No DoraHacks submission is claimed.
 
 ## Independent review summary
 
@@ -22,7 +22,7 @@ Three read-only reviewers rechecked the final manifest, CI, license metadata, an
 | Dates / deadline | Rise In lists Dec 14–29, 2026 and apply-by Dec 29. Exact closing time and timezone are not shown in the accessible primary page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), primary, date confirmed; time unverified. |
 | Public open-source repository | DoraHacks rules/detail pages were inaccessible to the web verifier. Do not claim this exact requirement as confirmed from primary source in this pass. | [DoraHacks detail](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), attempted 2026-12-23, unavailable. |
 | Stellar deployment evidence | Rise In describes the event as an open Stellar hackathon and the project has a direct Testnet transaction. Exact DoraHacks rules wording around transaction hashes/contract IDs could not be checked. | [Rise In](https://www.risein.com/programs/stellar-hacks-full-orbit); direct RPC check described below. |
-| README/run instructions | README now includes quickstart, environment requirements, verification commands, architecture and honest limitations. The exact 154-path isolated clean-source copy passed the documented build checks; a remote Git clone remains pending. | Local clean-source verification; remote clone pending. |
+| README/run instructions | README now includes quickstart, environment requirements, verification commands, architecture and honest limitations. The exact 154-path public clean clone passed the documented build checks. | Local and public clean-source verification. |
 | Judging weights / tie-break | Unverified from accessible primary source. No third-party mirror is treated as authoritative. | DoraHacks rules/detail access failure. |
 | Only hackathon-period work eligible | Unverified from accessible primary source. Existing product predates this event; eligibility of prior work must not be assumed. | DoraHacks rules/detail access failure. |
 | Prize / eligibility | Rise In lists $10,000 in XLM for top ten and places 1–10. The complete participant, location, age, identity, tax, and payout eligibility terms were not accessible in the primary rules page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), partial primary confirmation. |
@@ -33,10 +33,10 @@ Because the official rules page could not be read, the deadline timezone, full e
 
 | Category | Evidence-based strengths | Weaknesses / evidence gap |
 |---|---|---|
-| Working product | Browser website routes and APIs exist; 159-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public deployment was not requested and is not claimed; remote clone/CI execution remain pending until a repository URL exists. |
+| Working product | Browser website routes and APIs exist; 159-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public application deployment was not requested and is not claimed. |
 | Innovation | Distinct governance/evidence positioning around an agent-proposed financial action; Testnet commitment is real and scoped honestly. | No x402/MPP integration by design; judges may value direct payment innovation more. Product-market novelty has not been tested with users. |
 | Market fit | Plausible target profiles and interview hypotheses are documented without invented traction. | No interviews, pilot, customers, partnerships, quantified demand, or willingness-to-pay evidence. |
-| Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | Local Git has no historical commits; CI has not run on GitHub and remote clone verification remains pending. |
+| Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | The public repository has an honest initial commit plus a CI compatibility fix; GitHub Actions passed both application and contract jobs. |
 
 ## Feature evidence matrix
 
@@ -98,9 +98,9 @@ The same Chrome window was checked at full desktop width and a snapped tablet-wi
 
 ## Clean clone, CI, and tests
 
-- Git metadata: initialized locally on branch `main`; no commit and no remote.
-- Clean-source reproducibility: **passed** in an isolated copy containing exactly the 154 manifest paths. A true remote clone and first GitHub Actions run remain pending until a repository URL exists.
-- CI: `.github/workflows/ci.yml` added with Node 24 `npm ci`, tests, lint, typecheck, production build, dependency listing and audit; current stable Rust formatting and locked contract tests. It has not run on GitHub because no repository is connected.
+- Git metadata: SHA-256 repository on branch `main`, tracking the supplied public `origin`. Initial release commit: `54458f5bdfc4b868f0c24a499525c27846186cdd951115f985253b75e65343c3`. Current CI fix commit: `b720ba523a802abafdcb6e4d43d93cfaedc3c0fa418bf7e1f61d140cc79a6fc5`.
+- Public clean-clone reproducibility: **passed** from `https://github.com/sahariar-nur/axiom-financial-black-box.git` at the published release, in a new SHA-256 clone with no project environment file.
+- CI: `.github/workflows/ci.yml` runs the SHA-256-aware public checkout, Node 24 `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. GitHub Actions run [51412435520](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51412435520) passed both jobs.
 - Environment separation: CI runs ordinary deterministic source checks without Auth0/PostgreSQL secrets. Environment-specific integration checks stay local and require operator configuration.
 - Local test and dependency results: `npm ci` completed successfully and installed 207 packages. `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
 - Migration checksum/RLS: prior real-PostgreSQL result is documented; this release pass has not independently rerun it because current protected runtime configuration is not part of the repository environment.
@@ -122,17 +122,17 @@ An isolated temporary release copy containing exactly the final 154 manifest pat
 
 ## License and repository readiness
 
-No root `LICENSE` or `NOTICE`, and no author/contributor history, is present. Local Git metadata now exists on branch `main` but has no commit history. `Cargo.toml` declares Apache-2.0 for the contract crate, but that alone cannot establish ownership of the website or all first-party files. Dependency source remains in package manager caches/lockfiles, and Soroban-generated build output is not part of source. No copied first-party source was positively identified in the files inspected, but the absence of contribution history prevents a reliable provenance review. The Apache 2.0 recommendation is not applied to the full project until ownership is confirmed. Third-party license notices should not be replaced or extended by AXIOM.
+No root `LICENSE` or `NOTICE` is present, and the public history consists of the initial release plus the CI compatibility fix. `Cargo.toml` declares Apache-2.0 for the contract crate, but that alone cannot establish ownership of the website or all first-party files. Dependency source remains in package manager caches/lockfiles, and Soroban-generated build output is not part of source. No copied first-party source was positively identified in the files inspected, but the absence of contribution history prevents a reliable provenance review. The Apache 2.0 recommendation is not applied to the full project until ownership is confirmed. Third-party license notices should not be replaced or extended by AXIOM.
 
 `.gitignore` excludes local env files, dependencies, build outputs, Rust `target`, and local verification artifacts. `.env.example` contains placeholders. A narrow scan for common private-key/token patterns found no matches outside the placeholder `.env.example` database URL; this is not a substitute for a dedicated secret scanner.
 
-## Final pre-push gate update
+## Final public release update
 
 The exact public source manifest is in [`docs/PUBLIC_REPOSITORY_FILE_MANIFEST.md`](PUBLIC_REPOSITORY_FILE_MANIFEST.md). It contains 154 public candidate paths and excludes internal instructions, machine/operator wrappers, provider-specific identifiers, historical local-runtime reports, generated output, dependency caches, and credential material. [`docs/PUBLIC_SETUP.md`](PUBLIC_SETUP.md) replaces the excluded Auth0/local-runtime instructions with configuration-neutral judge setup. [`docs/THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the dependency license inventory without granting a project-wide license.
 
 Rustfmt was installed through the supported `rustup component add rustfmt` mechanism. `cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check` now passes, and `cargo test --workspace --locked` passes 2/2. `actionlint` is not installed in this environment, so workflow syntax was inspected structurally but not actionlint-validated. The CI file uses push and pull-request triggers, Node 24, stable Rust with rustfmt, lockfile installs, minimal read-only contents permission, and no secrets or local paths.
 
-The staged set contains exactly 154 paths, matching the public manifest, and `git diff --cached --check` passes. No commit, remote, push, or external publication occurred.
+The published release contains exactly 154 manifest paths. The local `main` is clean and tracks the supplied public `origin`; no local-only artifacts were published.
 
 ## Documentation and evidence inventory
 
@@ -148,11 +148,11 @@ The staged set contains exactly 154 paths, matching the public manifest, and `gi
 ## Remaining weaknesses and user-controlled actions
 
 1. Confirm the official DoraHacks close time/timezone, rule weights and tie-break, eligible participants and prize conditions, public repository requirements, Stellar evidence requirements, and work-period rule directly from DoraHacks.
-2. Provide the GitHub repository URL when ready and authorize the first push. Local staging, source audit, and isolated clean-source verification are complete; the remote clone and GitHub Actions run can only occur after that URL exists.
+2. No GitHub action remains. The repository URL was supplied and the initial public push plus CI verification are complete.
 3. Confirm ownership/contribution provenance before applying Apache-2.0 to the complete project; retain third-party notices as required.
-4. If desired, repeat the already completed Admin browser walkthrough in the eventual public environment; the protected local Admin flow, decision detail, proof export, and independent verification passed during this gate.
+4. The protected local Admin flow, decision detail, proof export, and independent verification passed during this gate; no public authenticated deployment is claimed.
 5. Produce real application screenshots using synthetic data. Never publish an exported proof bundle or personal information.
-6. After the first push, run the CI workflow on GitHub and perform a true remote fresh-clone verification.
+6. Remote CI and public clean-clone verification are complete for the published repository.
 7. Collect real user interviews if market validation is desired. There is no feedback or adoption evidence today.
 
-The local release gate is complete. The only remaining user-controlled release action is to provide the repository URL and authorize the first public push.
+The first public GitHub release and remote verification are complete. DoraHacks submission remains a separate user-controlled action.
