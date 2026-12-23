@@ -1,0 +1,140 @@
+# AXIOM
+
+**AXIOM is a browser-based governance and accountability layer for AI-agent financial decisions.**
+
+Agents can propose actions that may move money, but teams need a durable record of the applicable policy, human authorization, evidence references, and what was committed for later verification. AXIOM records that decision context and anchors a salted SHA-256 commitment to Stellar Testnet. It does not custody funds or execute financial transfers.
+
+Payment infrastructure enables an agent to pay. AXIOM records the proposed decision, governing policy, human authorization, and verifiable commitment evidence around that decision. This is complementary governance; AXIOM does not integrate x402 or MPP and does not initiate a payment.
+
+## Verified Stellar Testnet proof
+
+The existing confirmed synthetic decision anchor was independently queried from Stellar Testnet RPC on 2026-12-23. The transaction returned `SUCCESS` at ledger `6402452`; the event came from the contract below and contained the expected protocol version and commitment.
+
+- Transaction: [`cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00`](https://stellar.expert/explorer/testnet/tx/cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00)
+- Contract: [`CBATZA3BW7IXSODEXIR75S7DAHJ775W4A3IOB6EOHK5RKBJ5MOV6VUK3`](https://stellar.expert/explorer/testnet/contract/CBATZA3BW7IXSODEXIR75S7DAHJ775W4A3IOB6EOHK5RKBJ5MOV6VUK3)
+- Event topics: `AXIOM` / `anchor` / `1`
+- Commitment: `5d01d24ca6dd87100fe29183727f054b90b5239dcce7457cf11954525771c907`
+
+The anchor demonstrates that this commitment was recorded and can be checked for integrity. It does not prove that the agent's reasoning was correct, that referenced evidence is true, or that a payment was executed. Testnet XLM is not mainnet money. See [live demo evidence](docs/AXIOM_DEMO_EVIDENCE_2026-12-23.md) and [proof format](docs/PROOF_BUNDLE_FORMAT.md).
+
+## Product and verified capabilities
+
+AXIOM provides workspace-scoped administration, agent registration and bearer credential lifecycle, versioned policy evaluation, decision submission and review, append-only decision history, evidence references, private canonical salted SHA-256 commitments, durable anchor outbox processing and recovery, Soroban anchoring, transaction reconciliation, protected proof export, independent proof verification, and an Auditor read-only role. The browser interface is a responsive website. No AI model is connected, and no customer adoption or production deployment is claimed.
+
+The full [feature-to-code-to-test evidence matrix](docs/FINAL_JUDGE_READINESS_REPORT.md#feature-evidence-matrix) distinguishes automated coverage, live API/database checks, browser observations, and unverified areas. There are no committed screenshots yet; use the real app with synthetic demo data when capturing them.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Agent[Agent client] -->|Bearer credential| API[Same-origin Next.js API]
+  Human[Admin / Operator / Auditor browser] -->|Auth0 session| Web[AXIOM website]
+  Web --> API
+  API --> Auth[Authorization and workspace context]
+  Auth --> DB[(PostgreSQL: FORCE RLS, policies, decisions, audit, outbox)]
+  DB --> Worker[Durable outbox worker]
+  Worker -->|server-side signing, Testnet only| Contract[Soroban commitment anchor]
+  Contract --> RPC[Stellar Testnet RPC]
+  Export[Protected proof bundle] --> Verify[Independent verifier]
+  Verify --> RPC
+  Verify --> Check[Commitment and event integrity result]
+```
+
+```mermaid
+sequenceDiagram
+  participant A as Agent or human
+  participant X as AXIOM API
+  participant P as Policy engine
+  participant H as Authorized human
+  participant D as PostgreSQL
+  participant S as Stellar Testnet
+  A->>X: Submit structured decision and evidence references
+  X->>P: Evaluate against active policy version
+  P-->>X: Allow, deny, or require review
+  X->>D: Store request and append lifecycle event atomically
+  H->>X: Authorize or reject a request requiring review
+  X->>D: Store decision, audit event, and immutable history
+  X->>D: Canonicalize snapshot, salt, hash, enqueue durable outbox
+  D->>S: Worker submits commitment anchor
+  S-->>D: RPC result and matching contract event
+  X-->>A: Export protected proof bundle for independent verification
+```
+
+### Trust boundaries and data flow
+
+Browser sessions are authenticated through Auth0. Agent submissions use scoped bearer credentials. The server derives workspace and agent identity from verified credentials, enforces role permissions, and sets transaction-local PostgreSQL workspace context. FORCE RLS remains the database isolation boundary. Agent credentials are stored as salted scrypt verifiers; raw credentials are returned only at issuance. Auditors have read-only permissions.
+
+Decision details, policy versions, actor history, evidence reference keys, private snapshots, and commitment salts stay off-chain in PostgreSQL. The contract receives only the 32-byte salted commitment and protocol version. The exported proof bundle is protected because it includes private material needed to recompute the commitment; do not publish an actual export. Public transaction data exposes the commitment and event, not the underlying private decision.
+
+## Judge quickstart
+
+Prerequisites: Node.js 24 or newer, Rust toolchain compatible with `soroban-sdk = 30.1.0`, and a PostgreSQL instance. The full authenticated website requires the user's own Auth0 application and PostgreSQL roles/configuration. There is no completely offline authenticated setup. Never use production credentials in a demo.
+
+```powershell
+git clone <public-repository-url>
+cd <repository-folder>
+npm ci
+Copy-Item .env.example .env.local
+# Set up PostgreSQL and Auth0 values in your local environment, not in source control.
+npm run db:migrate
+npm run dev
+```
+
+Open `http://localhost:3000`. Follow [public setup](docs/PUBLIC_SETUP.md) for the required PostgreSQL roles, Auth0 application values, callback configuration, and protected runtime requirements. Those steps require locally supplied configuration and are not credentials-free. Run the application with your own synthetic workspace and data.
+
+### Verification commands
+
+```powershell
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm ls --depth=0
+npm audit
+cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check
+cargo test --workspace
+```
+
+To verify the confirmed public transaction without submitting anything, use the explorer links above or query the public Testnet RPC. The project verifier additionally checks a privately exported proof bundle:
+
+```powershell
+npm run proof:verify-chain -- C:\path\to\axiom-proof.json
+```
+
+That command reads the proof file locally. Do not share the file; it contains private proof material. For the RPC method details, see Stellar's [`getTransaction`](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getTransaction) and [`getEvents`](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getEvents) references.
+
+## Demo script
+
+The complete 2–3 minute script is in [docs/FINAL_JUDGE_READINESS_REPORT.md](docs/FINAL_JUDGE_READINESS_REPORT.md#demo-script-2-3-minutes). In brief: show an agent and policy version, submit a synthetic decision, inspect policy evaluation and human authorization, follow the immutable history and evidence references, then show the already-confirmed Testnet commitment and independently verify it. Explain that the anchor proves commitment integrity, not reasoning truth or payment execution.
+
+## Security model and limitations
+
+AXIOM is a governance record system, not a bank, wallet, custody service, payment processor, or financial transfer executor. It does not assess whether evidence references are truthful, connect to an AI model, or validate model reasoning. An on-chain commitment proves only that the corresponding commitment value was recorded under the stated contract and event. The commitment salt and source snapshot remain private and must be retained to verify a proof bundle.
+
+The demonstrated chain is Stellar Testnet. There is no Mainnet deployment claim. Authentication and database configuration are operator-supplied. Rate limiting, provider operations, and production availability require deployment-specific controls. The real Testnet transaction is public; synthetic decision details are not published here.
+
+## Market context and validation
+
+AXIOM targets fintech engineering teams, AI-agent platform builders, treasury and finance operations, and compliance/audit teams that need an accountable control record around agent-proposed financial actions. Stellar's own Full Orbit program describes x402 and MPP as live agent payment rails; AXIOM's distinct role is governance and evidence around a decision. See the [market-validation note](docs/MARKET_VALIDATION.md) for alternatives and interview questions. No interviews, pilots, customers, or partnerships are claimed.
+
+## Competition status
+
+Stellar Hacks: Full Orbit is listed by Rise In as running Dec 14–29, 2026, with a $10,000 XLM pool for the top ten. The DoraHacks rules pages were not accessible to our web verification tool on 2026-12-23, so the exact close time/timezone, rubric weights and tie-breaker, eligibility/payment clauses, and hackathon-period work rule are marked unverified in the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-23). The GitHub repository and DoraHacks submission have not been created or claimed here.
+
+## License and contribution provenance
+
+The Rust workspace declares `Apache-2.0`, but this checkout has no Git metadata or root license file, so first-party ownership and contribution history could not be established. A root `LICENSE` is intentionally not added until provenance is confirmed. Third-party packages remain governed by their own licenses and lockfile metadata. See the readiness report for repository blockers.
+
+## Documentation
+
+- [Final judge-readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md)
+- [Feature evidence and demo](docs/FINAL_JUDGE_READINESS_REPORT.md#feature-evidence-matrix)
+- [Market validation](docs/MARKET_VALIDATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Security architecture](docs/SECURITY_ARCHITECTURE.md)
+- [Proof bundle format](docs/PROOF_BUNDLE_FORMAT.md)
+- [Verification and release evidence](docs/FINAL_JUDGE_READINESS_REPORT.md)
+- [Public setup](docs/PUBLIC_SETUP.md)
+- [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+- [Submission-period provenance](docs/SUBMISSION_PERIOD_PROVENANCE.md)

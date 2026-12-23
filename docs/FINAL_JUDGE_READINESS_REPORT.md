@@ -1,0 +1,158 @@
+# AXIOM final judge-readiness report
+
+**Review date:** 2026-12-23
+**Scope:** Final release-readiness pass within the existing five-mission project. No new product capability, deployment, or chain transaction was initiated.
+
+## Executive assessment
+
+AXIOM has a coherent working website, a documented governance workflow, protected PostgreSQL/RLS architecture, automated tests, a Soroban contract, and a real confirmed Testnet anchor that was queried directly during this review. The strongest judge evidence is the existing transaction plus the independent verifier and the clearly stated boundary between commitment integrity and truth/payment execution.
+
+This package has completed the locally actionable authenticated release checks. A local Git `main` branch is staged with no commit or public remote, so remote clean-clone and GitHub CI execution remain pending until the repository URL is supplied. Root license ownership/provenance is still unconfirmed, and the DoraHacks primary rules pages were inaccessible to the web verifier. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence.
+
+No GitHub URL, public repository, or DoraHacks submission is claimed. Nothing was pushed or published.
+
+## Independent review summary
+
+Three read-only reviewers rechecked the final manifest, CI, license metadata, and secret boundaries. The lead review also completed a legitimate Admin/Auth0 browser session against the protected runtime and incorporated the resulting route, proof-export, and responsive observations. No reviewer edited project files.
+
+## Competition requirements checked 2026-12-23
+
+| Requirement | Finding | Source / confidence |
+|---|---|---|
+| Dates / deadline | Rise In lists Dec 14–29, 2026 and apply-by Dec 29. Exact closing time and timezone are not shown in the accessible primary page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), primary, date confirmed; time unverified. |
+| Public open-source repository | DoraHacks rules/detail pages were inaccessible to the web verifier. Do not claim this exact requirement as confirmed from primary source in this pass. | [DoraHacks detail](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), attempted 2026-12-23, unavailable. |
+| Stellar deployment evidence | Rise In describes the event as an open Stellar hackathon and the project has a direct Testnet transaction. Exact DoraHacks rules wording around transaction hashes/contract IDs could not be checked. | [Rise In](https://www.risein.com/programs/stellar-hacks-full-orbit); direct RPC check described below. |
+| README/run instructions | README now includes quickstart, environment requirements, verification commands, architecture and honest limitations. The exact 154-path isolated clean-source copy passed the documented build checks; a remote Git clone remains pending. | Local clean-source verification; remote clone pending. |
+| Judging weights / tie-break | Unverified from accessible primary source. No third-party mirror is treated as authoritative. | DoraHacks rules/detail access failure. |
+| Only hackathon-period work eligible | Unverified from accessible primary source. Existing product predates this event; eligibility of prior work must not be assumed. | DoraHacks rules/detail access failure. |
+| Prize / eligibility | Rise In lists $10,000 in XLM for top ten and places 1–10. The complete participant, location, age, identity, tax, and payout eligibility terms were not accessible in the primary rules page. | [Rise In program](https://www.risein.com/programs/stellar-hacks-full-orbit), partial primary confirmation. |
+
+Because the official rules page could not be read, the deadline timezone, full eligibility conditions, exact rubric weights/tie-break, and work-period eligibility remain material unresolved competition facts. Confirm them directly on DoraHacks before submission.
+
+## Rubric assessment (internal, not a predicted judge score)
+
+| Category | Evidence-based strengths | Weaknesses / evidence gap |
+|---|---|---|
+| Working product | Browser website routes and APIs exist; 159-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public deployment was not requested and is not claimed; remote clone/CI execution remain pending until a repository URL exists. |
+| Innovation | Distinct governance/evidence positioning around an agent-proposed financial action; Testnet commitment is real and scoped honestly. | No x402/MPP integration by design; judges may value direct payment innovation more. Product-market novelty has not been tested with users. |
+| Market fit | Plausible target profiles and interview hypotheses are documented without invented traction. | No interviews, pilot, customers, partnerships, quantified demand, or willingness-to-pay evidence. |
+| Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | Local Git has no historical commits; CI has not run on GitHub and remote clone verification remains pending. |
+
+## Feature evidence matrix
+
+Automated test coverage is not browser acceptance. “Source/API” means the capability is present in route/component/repository source; the evidence table says what execution evidence is available.
+
+| Capability | Purpose / route | Role | API / service | Data / migration | Test coverage | Evidence and verification mode |
+|---|---|---|---|---|---|---|
+| Admin workspace management | `/dashboard`, `/dashboard/workspaces/{workspaceId}` | Admin | `/api/v1/workspaces`, `/api/v1/workspaces/{id}/settings`, `/members` | `workspaces`, memberships; 0001–0003, 0009 | `handlers`, workspace repository, RLS, auth tests | Source + automated tests + authenticated Admin browser. |
+| Agent registration / lifecycle | `/dashboard/workspaces/{id}/agents`, `/agents/new`, `/agents/{agentId}` | Admin; Operator limited pause/resume; Auditor read-only | `/api/v1/workspaces/{id}/agents` | `agents`, workspace audit; 0004, 0006 | handler/repository/authorization/RLS tests | Source + automated tests + authenticated Admin browser; registration form inspected without mutation. |
+| Agent credential authentication | Agent API route; credential controls in agent detail | Admin manages; active agent submits | `/agents/{agentId}/credentials`, rotate/revoke; `/api/v1/agent/decisions` | `agent_credentials`; 0006 | agent credential, auth, handler, RLS tests | Source + automated tests; no external agent client run in this pass. |
+| Policy versioning and evaluation | `/dashboard/workspaces/{id}/policy` and decision evaluate/simulate routes | Admin manages policy; Operator evaluates | `/policy`, `/decisions/{id}/evaluate`, `/decisions/simulate` | policy versions, decisions; 0005, 0006 | policy evaluator/simulation, handler, migration tests | Source + automated tests + authenticated Admin browser. |
+| Decision request | `/decisions`, `/decisions/new` | Operator or authenticated agent | `/decisions`, `/api/v1/agent/decisions` | `decision_requests`, idempotency/evidence; 0005–0006 | handler, repository, RLS, credential tests | Source + automated tests; authenticated Admin inspected the request form and existing synthetic ledger record. |
+| Human authorization / rejection | `/decisions/{decisionId}` | Operator with permission | `/decisions/{id}/authorization` | request state + decision events; 0005 | auth, API, database tests | Source + automated tests; live Admin workspace has no Operator identity and the existing record requires no human authorization. |
+| Immutable decision history / audit | Decision detail and Security Center | Authorized workspace roles; Auditor read-only | decision detail, `/audit-preview`, security API | `decision_events`, `audit_events`; 0003, 0005, 0006 | ledger repository, handlers, RLS tests | DB-trigger and repository evidence in source/tests; live record presence is documented. |
+| Evidence references | Decision create/detail | Agent submitter or Operator; scoped readers | decision APIs | evidence reference rows; 0005 | handler/repository/RLS coverage | References and optional digests only; bytes are not fetched or truth-checked. Automated/source evidence. |
+| Canonicalization + salted SHA-256 commitment | Decision detail / commitment controls | Authorized workspace member | `/decisions/{id}/commitment`, crypto service | private snapshot, salt and commitment; 0007 | commitment protocol and repository tests | Automated crypto tests; confirmed demo commitment independently matched chain event. |
+| Durable outbox and recovery | Decision detail / outbox controls | Admin for bounded recovery; worker server-side | `/outbox`, process, reconcile, recover | `anchor_outbox`, attempts, recovery generation; 0007, 0010–0015 | worker, recovery, migration, verifier tests | Automated tests + documented real database recovery history; no new mutation in this pass. |
+| Soroban contract anchoring | Server worker; no wallet UI | Server-side authorized operator config | Stellar adapter | Contract record/event; migration 0008 | `testnet-anchor.test.ts`; Rust contract tests | Direct RPC confirms the existing transaction; no transaction submitted in this pass. |
+| Stellar transaction reconciliation | Decision detail/outbox | Authorized workspace read; worker writes | `/outbox/{id}/reconcile` and RPC service | persisted status/hash/event; 0008, 0013–0015 | adapter/outbox/reconciliation tests | Existing confirmed event independently queried by RPC in this pass. |
+| Proof export | `/decisions/{decisionId}` | Authorized workspace member | `/decisions/{id}/proof` | private commitment snapshot and chain evidence; 0007–0008 | proof export/handler tests | Authenticated Admin browser exported the synthetic bundle; it was verified locally and not published. |
+| Independent verification | CLI command, not a public upload route | Anyone with a valid local proof bundle | `npm run proof:verify-chain` | Reads bundle locally; RPC read-only | independent verifier and chain adapter tests | Browser-exported bundle returned `status: verified`; no upload or transaction occurred. |
+| Auditor read-only access | Workspace, agents, policy, decisions, Security Center | Auditor | Same protected APIs, role authorization | workspace-scoped tables and FORCE RLS; 0001–0009 | `authorize`, `rls`, handler tests | Automated/source evidence; this workspace has no separate live Auditor identity. |
+| Workspace isolation / RLS | All protected workspace routes | All roles, with per-role permissions | workspace transaction context | FORCE RLS across protected data; 0001–0015 | `rls.test.ts`, PostgreSQL verifier | Repo docs report PostgreSQL migration checksum/RLS verification; live DB not independently re-run in this pass. |
+
+Routes and test files listed are source-mapped from the current checkout. They should not be read as proof of live Auth0, browser, or external-provider execution.
+
+## Stellar evidence verification
+
+Read-only request to `https://soroban-testnet.stellar.org` on 2026-12-23 used SDK `getNetwork()` and `getTransaction()` for the existing transaction, then the repository's `verifySuccessfulTransaction()` against the expected contract and commitment.
+
+- Network passphrase: `Test SDF Network ; September 2015` (Testnet)
+- Transaction status: `SUCCESS`
+- Ledger: `6402452`
+- Contract: `CBATZA3BW7IXSODEXIR75S7DAHJ775W4A3IOB6EOHK5RKBJ5MOV6VUK3`
+- Decoded event: `AXIOM / anchor / 1`, protocol version 1, expected commitment
+- Public links: [transaction](https://stellar.expert/explorer/testnet/tx/cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00), [contract](https://stellar.expert/explorer/testnet/contract/CBATZA3BW7IXSODEXIR75S7DAHJ775W4A3IOB6EOHK5RKBJ5MOV6VUK3)
+- No new transaction was created or submitted.
+
+The project chain verifier recomputes the bundle commitment from local private proof material and queries transaction/event data. The authenticated Admin browser exported the existing synthetic bundle during this pass; `verify-chain-proof.ts` returned `status: verified` for the exact Testnet transaction and event. The bundle was not staged or published.
+
+## Demo script (2-3 minutes)
+
+1. **0:00–0:20 — Identity and boundary.** “AXIOM governs and records AI-agent financial decisions. It does not custody funds or execute transfers.”
+2. **0:20–0:45 — Workspace and agent.** Show a synthetic workspace, registered agent, and credential lifecycle controls. Do not reveal the one-time raw bearer credential.
+3. **0:45–1:10 — Policy.** Show a policy version and evaluation outcome for a clearly synthetic request.
+4. **1:10–1:35 — Human control and history.** Show a request requiring review, authorize or reject in the prepared demo, then inspect the actor-stamped lifecycle history and evidence reference.
+5. **1:35–2:00 — Commitment and outbox.** Explain canonical snapshot, private salt, SHA-256 commitment, durable outbox, and reconciliation. State that only the commitment/version are anchored.
+6. **2:00–2:30 — Public proof.** Open the existing Testnet transaction and contract links; show `SUCCESS`, ledger, event, and commitment. Explain that an anchor proves commitment integrity, not truth of reasoning or execution of a payment. Testnet tokens have no asserted mainnet financial value.
+
+Use only synthetic data. The proof export contains private material and should be verified locally, not displayed or uploaded.
+
+## Browser and responsive acceptance
+
+Read-only local browser check on 2026-12-23 used the running Next.js website. The landing page rendered with a skip link, labeled navigation, clear AXIOM value proposition, and explicit “authorization is not a payment” language. `/design-system` rendered its typography/color guidance and reported no captured console errors or warnings. `/dashboard` initially showed a loading state and, after the request resolved without configured runtime authentication, rendered the explicit `Workspace unavailable` fallback with a retry button; no internal error text or console errors were observed. This confirms the public routes and unauthenticated fallback are understandable in this environment.
+
+A legitimate existing Chrome profile with an active Auth0 tenant session completed the protected Admin flow on 2026-12-23 using the protected Auth0 runtime configuration. The browser verified the workspace summary and Admin role, agent list/detail and registration form, policy version/evaluation and simulation form, decision ledger, decision details, commitment/anchor presentation, Security Center, and proof export. The exported synthetic bundle was independently verified read-only against the existing Testnet transaction. No AXIOM-originated console exception or unexpected application error was observed in the inspected screens.
+
+The same Chrome window was checked at full desktop width and a snapped tablet-width layout. Decision details and Security Center retained readable hierarchy, semantic labels, visible controls, and no horizontal overflow at the tablet width; the source CSS includes the 760px and 480px responsive rules and reduced-motion handling. A separate live Operator or Auditor identity is not present: the workspace reports one active Admin member. Role restrictions remain verified by genuine authorization/RLS fixtures and 159 automated tests, without claiming live role-browser evidence. Screenshots were captured from real synthetic application screens during this review and were not added to the public tree because they contain workspace identifiers.
+
+## Clean clone, CI, and tests
+
+- Git metadata: initialized locally on branch `main`; no commit and no remote.
+- Clean-source reproducibility: **passed** in an isolated copy containing exactly the 154 manifest paths. A true remote clone and first GitHub Actions run remain pending until a repository URL exists.
+- CI: `.github/workflows/ci.yml` added with Node 24 `npm ci`, tests, lint, typecheck, production build, dependency listing and audit; current stable Rust formatting and locked contract tests. It has not run on GitHub because no repository is connected.
+- Environment separation: CI runs ordinary deterministic source checks without Auth0/PostgreSQL secrets. Environment-specific integration checks stay local and require operator configuration.
+- Local test and dependency results: `npm ci` completed successfully and installed 207 packages. `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
+- Migration checksum/RLS: prior real-PostgreSQL result is documented; this release pass has not independently rerun it because current protected runtime configuration is not part of the repository environment.
+
+### Isolated clean-source result
+
+An isolated temporary release copy containing exactly the final 154 manifest paths was created without `node_modules`, `.next`, `target`, environment files, logs, databases, or generated analysis. In that exact release copy:
+
+- `npm ci`: passed; 207 packages installed, 0 vulnerabilities.
+- `npm test`: passed 159/159.
+- `npm run lint`: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `npm ls --depth=0`: passed.
+- `npm audit`: passed; 0 vulnerabilities.
+- `cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check`: passed after installing rustfmt with rustup.
+- `cargo test --workspace --locked`: passed 2/2.
+- Plain `cargo build --release --target wasm32v1-none` was rejected by `soroban-sdk` as unsupported without Stellar CLI metadata (exit 101). The supported `stellar contract build --package axiom-commitment-anchor --locked` then passed in the same clean copy using Stellar CLI 30.1.0, producing a 6,943-byte Wasm with SHA-256 `1bd1f3111af69c664540c65e225542d668dd1047d6d0017f2c3326fd3fa245dc5` and exports `anchor`, `get_anchor`.
+
+## License and repository readiness
+
+No root `LICENSE` or `NOTICE`, and no author/contributor history, is present. Local Git metadata now exists on branch `main` but has no commit history. `Cargo.toml` declares Apache-2.0 for the contract crate, but that alone cannot establish ownership of the website or all first-party files. Dependency source remains in package manager caches/lockfiles, and Soroban-generated build output is not part of source. No copied first-party source was positively identified in the files inspected, but the absence of contribution history prevents a reliable provenance review. The Apache 2.0 recommendation is not applied to the full project until ownership is confirmed. Third-party license notices should not be replaced or extended by AXIOM.
+
+`.gitignore` excludes local env files, dependencies, build outputs, Rust `target`, and local verification artifacts. `.env.example` contains placeholders. A narrow scan for common private-key/token patterns found no matches outside the placeholder `.env.example` database URL; this is not a substitute for a dedicated secret scanner.
+
+## Final pre-push gate update
+
+The exact public source manifest is in [`docs/PUBLIC_REPOSITORY_FILE_MANIFEST.md`](PUBLIC_REPOSITORY_FILE_MANIFEST.md). It contains 154 public candidate paths and excludes internal instructions, machine/operator wrappers, provider-specific identifiers, historical local-runtime reports, generated output, dependency caches, and credential material. [`docs/PUBLIC_SETUP.md`](PUBLIC_SETUP.md) replaces the excluded Auth0/local-runtime instructions with configuration-neutral judge setup. [`docs/THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the dependency license inventory without granting a project-wide license.
+
+Rustfmt was installed through the supported `rustup component add rustfmt` mechanism. `cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check` now passes, and `cargo test --workspace --locked` passes 2/2. `actionlint` is not installed in this environment, so workflow syntax was inspected structurally but not actionlint-validated. The CI file uses push and pull-request triggers, Node 24, stable Rust with rustfmt, lockfile installs, minimal read-only contents permission, and no secrets or local paths.
+
+The staged set contains exactly 154 paths, matching the public manifest, and `git diff --cached --check` passes. No commit, remote, push, or external publication occurred.
+
+## Documentation and evidence inventory
+
+- Judge-facing overview and quickstart: `README.md`
+- This readiness assessment and feature matrix: `docs/FINAL_JUDGE_READINESS_REPORT.md`
+- Live chain and synthetic demo record: `docs/AXIOM_DEMO_EVIDENCE_2026-12-23.md`
+- Proof semantics: `docs/PROOF_BUNDLE_FORMAT.md`
+- Threat model and security architecture: `docs/THREAT_MODEL.md`, `docs/SECURITY_ARCHITECTURE.md`
+- Setup: `docs/PUBLIC_SETUP.md`
+- Market hypotheses: `docs/MARKET_VALIDATION.md`
+- Screenshots: none in the inspected docs inventory; capture from real application screens with synthetic data before public submission.
+
+## Remaining weaknesses and user-controlled actions
+
+1. Confirm the official DoraHacks close time/timezone, rule weights and tie-break, eligible participants and prize conditions, public repository requirements, Stellar evidence requirements, and work-period rule directly from DoraHacks.
+2. Provide the GitHub repository URL when ready and authorize the first push. Local staging, source audit, and isolated clean-source verification are complete; the remote clone and GitHub Actions run can only occur after that URL exists.
+3. Confirm ownership/contribution provenance before applying Apache-2.0 to the complete project; retain third-party notices as required.
+4. If desired, repeat the already completed Admin browser walkthrough in the eventual public environment; the protected local Admin flow, decision detail, proof export, and independent verification passed during this gate.
+5. Produce real application screenshots using synthetic data. Never publish an exported proof bundle or personal information.
+6. After the first push, run the CI workflow on GitHub and perform a true remote fresh-clone verification.
+7. Collect real user interviews if market validation is desired. There is no feedback or adoption evidence today.
+
+The local release gate is complete. The only remaining user-controlled release action is to provide the repository URL and authorize the first public push.

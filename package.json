@@ -1,0 +1,47 @@
+{
+  "name": "axiom-website",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --conditions=react-server --import tsx --test src/server/**/*.test.ts",
+    "db:migrate": "tsx src/server/db/migrate.ts",
+    "db:inspect-runtime": "tsx scripts/inspect-local-runtime.ts",
+    "db:inspect-anchor": "tsx scripts/inspect-anchor-state.ts",
+    "db:assert-runtime-migrations": "tsx scripts/inspect-local-runtime.ts --require-complete",
+    "db:verify-postgres": "tsx scripts/verify-postgres.ts",
+    "proof:verify": "tsx scripts/verify-proof-bundle.ts",
+    "proof:verify-chain": "node --conditions=react-server --import tsx scripts/verify-chain-proof.ts"
+  },
+  "dependencies": {
+    "@auth0/nextjs-auth0": "^4.35.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "axios": "1.21.0"
+  }
+}
