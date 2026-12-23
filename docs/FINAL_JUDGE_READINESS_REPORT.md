@@ -117,7 +117,7 @@ The same Chrome window was checked at full desktop width and a snapped tablet-wi
 
 - Git metadata: SHA-256 repository on branch `main`, tracking the supplied public `origin`. Initial release commit: `54458f5bdfc4b868f0c24a499525c27846186cdd951115f985253b75e65343c3`. Current CI fix commit: `b720ba523a802abafdcb6e4d43d93cfaedc3c0fa418bf7e1f61d140cc79a6fc5`. Final public verification docs commit: `db8ba93d5492e321d47678da03cff050b2a78fc5334aede2de4917570a921940`.
 - Public clean-clone reproducibility: **passed** from `https://github.com/sahariar-nur/axiom-financial-black-box.git` at the published release, in a new SHA-256 clone with no project environment file.
-- CI: `.github/workflows/ci.yml` uses verified official `actions/checkout` v6.0.3 SHA-256 support and `actions/setup-node` v7.2.0 for Node 24, then runs `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. Latest GitHub Actions run [51413909914](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51413909914) passed both jobs. The action upgrade is pending a new post-closeout run.
+- CI: `.github/workflows/ci.yml` uses verified official `actions/checkout` v6.0.3 SHA-256 support and `actions/setup-node` v7.2.0 for Node 24, then runs `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. Post-upgrade GitHub Actions run [51420025924](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51420025924) passed both jobs.
 - Environment separation: CI runs ordinary deterministic source checks without Auth0/PostgreSQL secrets. Environment-specific integration checks stay local and require operator configuration.
 - Local test and dependency results: `npm ci` completed successfully and installed 207 packages. `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
 - Migration checksum/RLS: prior real-PostgreSQL result is documented; this release pass has not independently rerun it because current protected runtime configuration is not part of the repository environment.
@@ -167,7 +167,7 @@ The published release contains exactly 154 manifest paths. The local `main` is c
 ## Remaining weaknesses and user-controlled actions
 
 1. Ask DoraHacks in writing whether a Bangladesh-resident participant may enter and lawfully receive an XLM prize, whether a compliant alternative exists, and which identity/tax/payment documents apply. Obtain qualified Bangladeshi legal advice before accepting any crypto prize.
-2. Run and inspect one new GitHub Actions run after this workflow action upgrade; the latest pre-upgrade run was successful and is linked above.
+2. No CI action remains. The post-upgrade run linked above passed both jobs.
 3. Confirm ownership/contribution provenance before applying Apache-2.0 to the complete project; retain third-party notices as required.
 4. The protected local Admin flow, decision detail, proof export, and independent verification passed during this gate; no public authenticated deployment is claimed.
 5. Produce real application screenshots using synthetic data. Never publish an exported proof bundle or personal information.
