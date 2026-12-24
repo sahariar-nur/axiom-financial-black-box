@@ -15,7 +15,7 @@
 - Build command: `npm ci && npm run build`
 - Dockerfile: `/Dockerfile`
 
-The active deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`. Railway reports **Deployment successful**. The public landing page and synthetic read-only demo are reachable over HTTPS:
+The active deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`. Railway reports **Deployment successful**. The live image is commit `c3e532b`; GitHub `main` is now `01e7537`, but the later commit was not observed deployed in this session. The public landing page and synthetic read-only demo are reachable over HTTPS:
 
 - Landing page: <https://axiom-financial-black-box-production.up.railway.app/>
 - Public demo: <https://axiom-financial-black-box-production.up.railway.app/demo>
