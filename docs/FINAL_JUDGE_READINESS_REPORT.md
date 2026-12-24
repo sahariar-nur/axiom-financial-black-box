@@ -1,5 +1,7 @@
 # AXIOM final judge-readiness report
 
+> **Current closeout pointer — 2026-12-24.** This report records the V2 source/evidence release. The current closeout additionally investigated public hosting and found no authorized provider account, deploy workflow, managed demo database, production Auth0 configuration or worker deployment. Therefore the report's local-readiness claims remain valid, but no public hosted demo is claimed; see [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
+
 **Review date:** 2026-12-24
 **Scope:** Final V2 release-readiness pass within the existing five-mission project. The approved V2 corrections add a separate human-approval Soroban contract, shared database-backed rate limiting, a credential-lock concurrency fix, privacy-safe competition wording, and judge documentation. The human-approval gate was deployed once to Stellar Testnet and its synthetic authorization transitions were verified; no payment capability, Mainnet deployment, or token transfer was initiated.
 

@@ -1,6 +1,8 @@
 # Threat Model
 
-**Phase 1 design model plus Phase 3–8 implementation evidence.** Phase 3 remains **INCOMPLETE**. Real PostgreSQL 18.7 verification of migrations 0001–0008 is recorded, while live Auth0, real session/callback behavior, full CSRF/session checks against real authentication, complete browser acceptance, live chain operation, independent proof verification, and production operations remain unverified. Phase 6 adds salted scrypt agent credentials and agent/human attribution. Phase 7 adds local salted commitments and a durable outbox. Phase 8 adds local contract/integration preparation; no live OIDC, chain transaction, or production operation has been verified.
+> **Current-status pointer — 2026-12-24.** This threat model includes historical design assumptions and dated residuals. Current implementation status is authoritative in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Earlier “live evidence absent” statements are historical where superseded by the V2 evidence; the hosted deployment threat surface remains unaccepted because no public deployment exists.
+
+**Historical design/checkpoint status:** The original Phase 3 **INCOMPLETE** and pre-V2 unverified-gate wording is retained below for chronology. Current implementation classifications and the hosted-production threat boundary are in the master audit. Phase 6 adds salted scrypt agent credentials and agent/human attribution; Phase 7 adds local salted commitments and a durable outbox.
 
 ## Scope and assumptions
 

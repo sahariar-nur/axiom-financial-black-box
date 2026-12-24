@@ -1,6 +1,8 @@
 # MVP Specification — Revised Stellar Hackathon Proposal
 
-**Status:** MVP product scope remains partly proposed; the architecture direction and Phase 3–8 web foundation work are authorized. Workspace/agent registry, decision ledger, secure agent credential/submission, local finalized snapshots/commitments, durable outbox, and local Soroban/Testnet integration preparation are implemented locally. Live deployment/verification and independent proof verifier remain unimplemented. The user approved the real Testnet anchor requirement, not a live account or transaction. Phase 3 remains INCOMPLETE under D-039; D-012 remains unchanged and Approved.
+> **Current-status pointer — 2026-12-24.** Product requirements and earlier proposal status are preserved here. Current implementation and verification classifications are in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). The specification does not imply that a public hosted demo or production deployment exists.
+
+**Historical proposal status:** MVP product scope remains partly proposed in this original record. The V2 implementation includes the independent verifier and documented Stellar evidence within the local/live scopes described in the master audit; public deployment remains unimplemented. D-012 remains unchanged and Approved.
 
 ## Product boundary
 

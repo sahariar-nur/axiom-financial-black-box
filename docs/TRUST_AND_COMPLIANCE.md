@@ -1,5 +1,7 @@
 # Trust and Compliance
 
+> **Current-status pointer — 2026-12-24.** This is a planning/compliance assessment, not a legal or production acceptance claim. Current technical evidence and remaining hosted-operation gates are in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
+
 **Phase 1 applicability review — 2026-12-18.** This is a product-planning assessment, not legal advice, a drafted policy, or a compliance claim. Applicability depends on actual data flows, target users, jurisdictions, and service terms. Obtain qualified legal/privacy review before external pilot or paid launch.
 
 Statuses use the project decision vocabulary. **Proposed** means a control is recommended but not implemented/approved for implementation; **Approved** applies only to explicit project requirements; **Rejected** means excluded from this MVP; **Deferred** means gated on behavior or review.

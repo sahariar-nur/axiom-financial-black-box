@@ -1,3 +1,5 @@
+> **Current-status pointer — 2026-12-24.** This review remains the verifier's local acceptance evidence. Its dated scope limitations are preserved; the authoritative project-wide status and hosted-deployment boundary are in [MASTER_PROJECT_AUDIT.md](MASTER_PROJECT_AUDIT.md).
+
 # AXIOM Independent Proof Verifier Final Review
 
 **Review date:** 2026-12-21

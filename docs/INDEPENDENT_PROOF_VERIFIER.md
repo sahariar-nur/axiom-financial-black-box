@@ -1,3 +1,5 @@
+> **Current-status pointer — 2026-12-24.** The verifier implementation and its local acceptance remain current. Any dated blocked/unverified findings in this document describe earlier checkpoints; the authoritative project-wide status and hosted-deployment boundary are in [MASTER_PROJECT_AUDIT.md](MASTER_PROJECT_AUDIT.md).
+
 # AXIOM Independent Proof Verifier
 
 ## Status

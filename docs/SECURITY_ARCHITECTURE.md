@@ -1,6 +1,8 @@
 # Security Architecture
 
-**Status:** Phase 3 remains **INCOMPLETE**. Phases 4–8 foundations are implemented and locally tested. Real PostgreSQL 18.7 verification of migrations 0001–0008 is recorded separately. Live Auth0 OIDC, real session/callback behavior, full CSRF/session verification against real authentication, complete browser acceptance, live Stellar verification, independent proof-bundle verification, and production operations remain open. Phase 2 browser visual/accessibility acceptance remains open.
+> **Current-status pointer — 2026-12-24.** The detailed controls and dated residuals below are retained. Current classifications are authoritative in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Earlier statements that all Auth0, PostgreSQL, Stellar or proof checks were open describe pre-V2 checkpoints. Production hosting, hosted secret custody and operational acceptance remain deferred.
+
+**Historical checkpoint status:** The original Phase 3 **INCOMPLETE** and pre-V2 open-gate wording is retained in the dated records below. Current implementation classifications and remaining hosted-production gates are in the master audit.
 
 ## Trust boundaries
 

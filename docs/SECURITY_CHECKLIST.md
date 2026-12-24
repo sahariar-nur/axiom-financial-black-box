@@ -1,5 +1,7 @@
 # Security Checklist — Phase 3 Foundation and MVP Gates
 
+> **Current-status pointer — 2026-12-24.** Checklist entries below preserve historical review points. The current evidence matrix is [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Older unchecked live-provider items describe earlier checkpoints; hosted production controls remain open.
+
 ## Phase 3 implementation status
 
 - PostgreSQL 18.7 real-server verification of migrations 0001–0008 is recorded in `POSTGRES_REAL_SERVER_VERIFICATION.md`, including forced RLS, tenant isolation, role separation, append-only protections, rollback, and relevant state constraints. Runtime `axiom_app` remains non-owner/non-superuser/non-BYPASSRLS with no direct login grants and uses `SET LOCAL ROLE` per transaction. Historical checkpoint notes below retain their original deferred wording.

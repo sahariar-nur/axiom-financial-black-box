@@ -1,6 +1,8 @@
 # Initial Data Model — Revised Soroban Proposal
 
-**Status:** Migrations 0001–0008 implement users, workspaces, memberships, agents, Admin-managed agent credentials, administrative audit events, workspace spending policies/versions, human/agent decision requests, evidence references, idempotency records, append-only decision events, private decision commitments, durable outbox records, and Testnet verification fields. Real PostgreSQL 18.7 verification of migrations 0001–0008 is recorded separately. No live Auth0 connection, deployed contract, live chain anchor, or independent proof-bundle verifier is active. Private records and salts remain off-chain.
+> **Current-status pointer — 2026-12-24.** This document preserves the original data-model checkpoint. Use [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md) for current implementation and verification status. Earlier “no live verifier/anchor” wording is historical; the documented Testnet transaction and local chain-verifier result are now verified. No hosted demo database is claimed.
+
+**Historical checkpoint status:** Migrations 0001–0008 implement the records listed below. The original “no live Auth0/anchor/verifier” wording is retained as a dated checkpoint; current evidence is in the master audit. Private records and salts remain off-chain.
 
 ## Core records
 

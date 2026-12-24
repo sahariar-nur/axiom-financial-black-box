@@ -1,5 +1,7 @@
 # Decisions
 
+> **Current-status pointer — 2026-12-24.** Decisions remain immutable historical authorization records. Their implementation status is summarized in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md); older decision consequences that say later V2 evidence is absent are historical and are not current deployment claims.
+
 Decision statuses: **Proposed** = recommendation for review, not approved for implementation; **Approved** = explicitly authorized requirement/decision; **Rejected** = excluded from the proposed MVP; **Deferred** = unresolved or postponed. No technology or external provider is silently approved. D-012 can be changed only by explicit user instruction.
 
 | ID | Decision | Status | Basis / consequence |

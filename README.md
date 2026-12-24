@@ -1,5 +1,7 @@
 # AXIOM
 
+**Current release status (2026-12-24):** The website and protected workflow are implemented and verified locally, with direct Stellar Testnet and independent proof evidence documented below. AXIOM has **no public hosted demo URL** yet: deployment requires an authorized hosting account, isolated PostgreSQL, production Auth0 configuration and worker execution. Do not treat the illustrative landing-page preview or the Testnet links as a live hosted application.
+
 **AXIOM is a browser-based governance and accountability layer for AI-agent financial decisions.**
 
 Agents can propose actions that may move money, but teams need a durable record of the applicable policy, human authorization, evidence references, and what was committed for later verification. AXIOM records that decision context and anchors a salted SHA-256 commitment to Stellar Testnet. It does not custody funds or execute financial transfers.

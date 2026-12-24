@@ -1,6 +1,8 @@
 # Architecture — Revised Soroban Testnet MVP
 
-**Status:** Phase 1 architecture was conditionally approved under D-031/D-032; Phase 3 remains **INCOMPLETE**. Phases 4–8 are locally implemented for their approved scopes. Real PostgreSQL 18.7 verification of migrations 0001–0008 is recorded in `POSTGRES_REAL_SERVER_VERIFICATION.md`; this does not establish live Auth0, browser, live Stellar, independent proof, or production acceptance. The Phase 8 Wasm artifact is locally present and hashed. Auth0 is approved as the OIDC direction under D-037, but live provider connection remains unverified. Hosting/database vendors, region, deployment, and live Testnet actions remain gated. D-012 and the mandatory security conditions remain unchanged.
+> **Current-status pointer — 2026-12-24.** This architecture document contains dated design and implementation records. The authoritative current status is in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Older statements that call Auth0, PostgreSQL, Stellar or proof verification “unverified” describe earlier checkpoints and are superseded where the V2 evidence records a later pass. Production hosting remains unconfigured.
+
+**Historical checkpoint status:** Phase 1 architecture was conditionally approved under D-031/D-032. The original Phase 3 **INCOMPLETE** and pre-V2 “live evidence unverified” wording is retained below for chronology; current classifications are in the master audit. Production hosting remains unconfigured.
 
 ## Product boundary and trust claim
 
