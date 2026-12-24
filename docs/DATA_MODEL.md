@@ -84,7 +84,7 @@ Commitment, queued outbox row, and administrative audit event are created atomic
 
 ## Phase 8 anchor evidence
 
-Migration 0008 extends anchor_outbox with Testnet-only network, immutable expected_contract_id, verified_contract_id, bounded verified_event, last_verification_result, and verified_at. Guards require transaction, contract, event, result, and verification evidence before confirmed; network and expected contract cannot change after assignment. Anchor audit actions are append-only. Only public chain metadata is stored here; salts, snapshots, credentials, and financial data remain private. Real PostgreSQL 0003–0008 verification is deferred.
+Migration 0008 extends anchor_outbox with Testnet-only network, immutable expected_contract_id, verified_contract_id, bounded verified_event, last_verification_result, and verified_at. Guards require transaction, contract, event, result, and verification evidence before confirmed; network and expected contract cannot change after assignment. Anchor audit actions are append-only. Only public chain metadata is stored here; salts, snapshots, credentials, and financial data remain private. Real PostgreSQL 0003–0008 verification is recorded in `POSTGRES_REAL_SERVER_VERIFICATION.md`; the hosted Railway migration and synthetic readback were also verified on 2026-12-24.
 
 
 ## Phase 8 TTL note

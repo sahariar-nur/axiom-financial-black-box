@@ -1,7 +1,7 @@
 # AXIOM Deployment Record
 
-**Current checkpoint:** 2026-12-24  
-**Status:** PARTIALLY IMPLEMENTED / BLOCKED BEFORE JUDGE ACCEPTANCE
+**Current checkpoint:** 2026-12-24
+**Status:** VERIFIED LIVE for the public synthetic demo; production-security acceptance remains deferred
 
 ## Railway resources
 
@@ -15,7 +15,11 @@
 - Build command: `npm ci && npm run build`
 - Dockerfile: `/Dockerfile`
 
-The public landing page is reachable over HTTPS. The active deployment is `50fc4c41-6e90-42a1-8251-411b7b843959`, built from commit `36fb77c`.
+The active deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`. Railway reports **Deployment successful**. The public landing page and synthetic read-only demo are reachable over HTTPS:
+
+- Landing page: <https://axiom-financial-black-box-production.up.railway.app/>
+- Public demo: <https://axiom-financial-black-box-production.up.railway.app/demo>
+- Demo API: <https://axiom-financial-black-box-production.up.railway.app/api/demo>
 
 ## Auth0
 
@@ -27,19 +31,28 @@ The existing Regular Web Application is configured for the Railway origin:
 
 The live `/auth/profile` endpoint returned the authenticated session profile in Chrome. Secrets are stored only in Railway environment-variable management and are intentionally omitted from this record.
 
-## Source/deployment blocker
+## Source and deployment evidence
 
-GitHub `main` is at `1a116cd`, with migration-image fix `9b4d6a2`. Railway did not detect these commits. Its source editor reports **No repositories found — try a different search** and offers **Configure GitHub App**. The latest pre-deploy failure therefore ran the older image and reported that `/app/src/server/db/migrate.ts` was missing.
+Railway's GitHub App is connected to `sahariar-nur/axiom-financial-black-box`. The deployment was built from the pushed `main` commit `c3e532b`; the image contains the migration runner and public demo route. The service uses the existing encrypted Auth0 and database variables plus two non-secret demo selectors: `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID`.
 
-The next action is to authorize Railway's GitHub App for `sahariar-nur/axiom-financial-black-box`, then verify a deployment from current `main`. This is an account-permission step; no source disconnect or duplicate service was performed.
+The database is the isolated Railway Postgres service in the same project. Railway's pre-deploy command runs `npm run db:migrate`, and the hosted application read back the synthetic workspace, agent, policy, allowed and rejected decisions, commitment and outbox state.
+
+## Public demo acceptance evidence
+
+- Unauthenticated `GET /demo` rendered the deployed website and `GET /api/demo` returned hosted records marked `synthetic`.
+- The demo showed the active policy, synthetic agent, one allowed decision and one rejected decision.
+- The deployed proof verifier reported the allowed decision's commitment as `verified`.
+- The allowed decision's outbox record remains `queued`; confirmed anchors are `0`. No new Stellar transaction or signing key is claimed.
+- An unauthenticated `POST` to the normal decision API returned HTTP `403`.
+- The normal protected dashboard still requires Auth0. The public route is GET-only and exposes only the configured synthetic workspace.
 
 ## Acceptance still open
 
-- Hosted migrations and schema verification.
-- Synthetic Demo Workspace seed and read-only judge path.
-- Hosted dashboard, ledger, policy, evidence and proof-verifier journey.
-- Standalone worker or an explicitly verified schedule for the existing route-triggered outbox.
-- Fresh-browser unauthorized-write rejection and responsive acceptance.
-- DoraHacks Demo URL update after the public demo passes all checks.
+- DoraHacks URL and AI category are saved and visible on the public submission.
+- Full clean-browser Auth0 login/logout, MFA and recovery checks.
+- Standalone worker deployment or an explicitly verified schedule for the existing route-triggered outbox.
+- Cloud signing identity and a new anchor transaction; these are intentionally not configured.
+- Full hosted tablet/mobile and WCAG acceptance.
+- Operational production-security acceptance, backup recovery, monitoring and incident response.
 
 No new Stellar anchor, payment execution, private-key transfer or unsupported production claim was made.

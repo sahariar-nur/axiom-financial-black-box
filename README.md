@@ -1,12 +1,16 @@
 # AXIOM
 
-**Current release status (2026-12-24):** The website and protected workflow are implemented and verified locally, with direct Stellar Testnet and independent proof evidence documented below. A Railway project and isolated Postgres service now exist, and Auth0 production URLs are configured; however, the active Railway deployment is still an older commit and the current GitHub source has not been picked up. The public HTTPS landing page is reachable, but there is **no judge-ready hosted demo URL** until migrations, synthetic workspace data, protected dashboard access and fresh-browser authorization checks pass. Do not treat the landing page or Testnet links as proof that the hosted product is ready.
+**Current release status (2026-12-24):** The website is deployed on Railway with an isolated Postgres database and a public, read-only synthetic demo at <https://axiom-financial-black-box-production.up.railway.app/demo>. The demo uses the real application, hosted records and proof verifier; its allowed decision is verified while its outbox remains queued because no cloud signing identity is configured. The protected workspace uses Auth0. This is a judge-accessible demonstration, not production-security acceptance, payment execution or a claim of a new Stellar anchor.
 
 **AXIOM is a browser-based governance and accountability layer for AI-agent financial decisions.**
 
 Agents can propose actions that may move money, but teams need a durable record of the applicable policy, human authorization, evidence references, and what was committed for later verification. AXIOM records that decision context and anchors a salted SHA-256 commitment to Stellar Testnet. It does not custody funds or execute financial transfers.
 
 Payment infrastructure enables an agent to pay. AXIOM records the proposed decision, governing policy, human authorization, and verifiable commitment evidence around that decision. This is complementary governance; AXIOM does not integrate x402 or MPP and does not initiate a payment.
+
+## Public judge demo
+
+Open <https://axiom-financial-black-box-production.up.railway.app/demo> to inspect the deployed synthetic Demo Workspace without installing dependencies. The page is read-only, clearly labels all records as synthetic, and uses the actual data model and proof verifier. It shows a synthetic AI agent, active policy, allowed and rejected decisions, the verified commitment state, and the durable outbox state. No credentials, private workspace data, payment execution or signing keys are exposed. The normal protected workspace remains at `/dashboard` and requires Auth0.
 
 ## Verified Stellar Testnet proof
 
@@ -21,7 +25,7 @@ The anchor demonstrates that this commitment was recorded and can be checked for
 
 ## Product and verified capabilities
 
-AXIOM provides workspace-scoped administration, agent registration and bearer credential lifecycle, versioned policy evaluation, decision submission and review, append-only decision history, evidence references, private canonical salted SHA-256 commitments, durable anchor outbox processing and recovery, shared PostgreSQL rate limits, Soroban anchoring, a separate human-approval Soroban gate, transaction reconciliation, protected proof export, independent proof verification, and an Auditor read-only role. The browser interface is a responsive website. No AI model is connected, and no customer adoption or production deployment is claimed.
+AXIOM provides workspace-scoped administration, agent registration and bearer credential lifecycle, versioned policy evaluation, decision submission and review, append-only decision history, evidence references, private canonical salted SHA-256 commitments, durable anchor outbox processing and recovery, shared PostgreSQL rate limits, Soroban anchoring, a separate human-approval Soroban gate, transaction reconciliation, protected proof export, independent proof verification, and an Auditor read-only role. The browser interface is a responsive website. No AI model is connected, no customer adoption is claimed, and production-security acceptance has not been granted.
 
 The full [feature-to-code-to-test evidence matrix](docs/FINAL_JUDGE_READINESS_REPORT.md#feature-evidence-matrix) distinguishes automated coverage, live API/database checks, browser observations, and unverified areas. There are no committed screenshots yet; use the real app with synthetic demo data when capturing them.
 
@@ -168,4 +172,3 @@ The Rust workspace declares `Apache-2.0`, but no root project license is applied
 - [Public setup](docs/PUBLIC_SETUP.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Submission-period provenance](docs/SUBMISSION_PERIOD_PROVENANCE.md)
-

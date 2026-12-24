@@ -41,10 +41,10 @@ export function buildSecurityCenterReport(input: {
       explanation: "Confirmed counts include only stored confirmed records whose transaction hash, contract, protocol version, commitment, and verification timestamps agree with the linked commitment. This is persisted prior verification evidence, not a new live RPC check.",
     },
     limitations: [
-      { id: "auth0", state: "not_verified" as const, label: "Live Auth0 OIDC, session, callback, and CSRF verification is deferred." },
+      { id: "auth0", state: "not_verified" as const, label: "A live Auth0 session, callback and protected workspace were observed; clean-session, CSRF and failure-path coverage remain unverified." },
       { id: "mfa", state: "not_verified" as const, label: "MFA and account recovery configuration has not been verified with an identity provider." },
-      { id: "proof-bundle", state: "not_verified" as const, label: "Independent exported proof-bundle verification remains outstanding." },
-      { id: "production", state: "not_verified" as const, label: "Production deployment and production security acceptance have not been established." },
+      { id: "proof-bundle", state: "not_verified" as const, label: "The public demo verifies its stored commitment with the actual verifier; exported proof-bundle coverage remains outstanding." },
+      { id: "production", state: "not_verified" as const, label: "The website is deployed live; production security acceptance, clean-session browser coverage and operations remain unverified." },
       { id: "operations", state: "not_verified" as const, label: "Backup recovery, monitoring, and incident-response readiness remain unverified." },
       { id: "browser", state: "not_verified" as const, label: "Full authenticated desktop, tablet, and mobile-browser acceptance remains incomplete." },
     ],
