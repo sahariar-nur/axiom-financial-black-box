@@ -8,15 +8,15 @@ AXIOM is a responsive browser-based website and same-origin backend. It records 
 
 | Area | Current classification | Evidence and boundary |
 |---|---|---|
-| Hackathon submission readiness | **READY** | Public GitHub `main` is at `02de1e8`; README and setup docs describe clone, database, Auth0, tests, demo, proof verification and Stellar evidence. |
+| Hackathon submission readiness | **READY** | Public GitHub `main` is at `a86c83b`; README and setup docs describe clone, database, Auth0, tests, demo, proof verification and Stellar evidence. |
 | Local reproducibility | **VERIFIED WITH OPERATOR CONFIGURATION** | A clean clone installed 206 packages; PostgreSQL 18.7 applied migrations; 161/161 application tests, lint, typecheck, production build, Rust formatting and 5 Rust tests passed. Local `/`, `/demo`, and `/dashboard` shell startup returned HTTP 200. |
 | Auth0 and protected workspace | **CONFIGURATION REQUIRED** | The protected dashboard correctly requires a judge-owned Auth0 application and an active AXIOM identity/workspace membership. No credentials or bypass are published. |
 | PostgreSQL schema, migrations and RLS | **VERIFIED LOCALLY** | The isolated clean-clone PostgreSQL 18.7 run applied all migrations and reran them idempotently with separate migration/runtime roles. |
 | Decision ledger, policy, evidence and human authorization | **IMPLEMENTED AND TESTED LOCALLY** | The 161-test suite covers role boundaries, policy evaluation, decision history, evidence, authorization and tenant isolation. Hosted synthetic records are supplemental. |
-| Cryptographic commitment and durable outbox | **IMPLEMENTED AND TESTED LOCALLY** | Commitment, independent verifier, recovery, idempotency, duplicate prevention, lease expiry and reconciliation tests pass. Outbox processing is route-triggered; no standalone worker is required by the hackathon path. |
+| Cryptographic commitment and durable outbox | **IMPLEMENTED AND TESTED LOCALLY** | Commitment, independent verifier, recovery, idempotency, duplicate prevention, lease expiry and reconciliation tests pass. `verified` means commitment/proof and event integrity verification; it does not establish decision correctness or payment execution. Outbox processing is route-triggered; no standalone worker is required by the hackathon path. |
 | Stellar/Soroban evidence | **VERIFIED — PRESERVED TESTNET TRANSACTION** | RPC returned `SUCCESS` for transaction `cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00` at ledger `6402452`; its event matches the published contract, protocol and commitment. No new anchor was created. |
 | Supplemental public demo | **VERIFIED LIVE** | Railway `/demo` and `/api/demo` return synthetic records, one `verified` proof and one queued outbox item. Confirmed anchors remain `0`; the route is read-only. |
-| Railway revision | **DOCUMENTED MISMATCH** | Existing deployment evidence identifies active image `c3e532b`; public GitHub `main` is `02de1e8`. The preview is supplemental and must not be described as the full current production application. |
+| Railway revision | **DOCUMENTED MISMATCH** | The last directly observed Railway deployment image is `c3e532b`; public GitHub `main` is `a86c83b`. The live endpoint is reachable, but its public HTTP response exposes no deployment SHA, so no newer Railway revision is claimed. The preview is supplemental and must not be described as the full current production application. |
 | Production deployment readiness | **DEFERRED / OPTIONAL** | Standalone scheduling, monitoring, backup/restore, MFA/recovery acceptance and other operational controls are not blockers for the hackathon submission. |
 
 ### Current phase interpretation
@@ -28,7 +28,7 @@ AXIOM is a responsive browser-based website and same-origin backend. It records 
 
 ### Deployment evidence — 2026-12-24
 
-Railway's existing deployment evidence identifies active image `c3e532b`; public GitHub `main` is `02de1e8`. A fresh request to the public demo returned HTTP 200 and synthetic API data, but no deployment metadata exposes the current commit. The service's encrypted Auth0 variables and non-secret demo selectors are intentionally omitted. The public API and UI are supplemental evidence only.
+Railway's existing deployment evidence identifies the last directly observed image as `c3e532b`; public GitHub `main` is `a86c83b`. A fresh request on 2026-12-24 returned HTTP 200 for `/demo`, `/api/demo`, and `/dashboard`, and the demo API returned synthetic records. No deployment metadata in the public HTTP response exposes the current commit. The service's encrypted Auth0 variables and non-secret demo selectors are intentionally omitted. The public API and UI are supplemental evidence only.
 
 ### Final current verdict
 
@@ -38,7 +38,7 @@ Railway's existing deployment evidence identifies active image `c3e532b`; public
 
 | Check | Result |
 |---|---|
-| Clean clone | Public `main` cloned at `02de1e88702c0a298d405472e179669bf18f8f2931656e30331ed94ab6c92864`. |
+| Clean clone | Public `main` cloned and verified at `a86c83b9adb76a06ab14833d4efcaf13468ed2a178ba524185d65094716c5af2`. |
 | Dependencies | `npm ci` succeeded; 206 packages installed. |
 | Database | PostgreSQL 18.7 isolated cluster; `npm run db:migrate` succeeded and a second run was idempotent. |
 | Application checks | `npm test` 161/161, lint, typecheck and production build passed. |

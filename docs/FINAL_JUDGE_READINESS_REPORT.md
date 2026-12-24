@@ -1,6 +1,6 @@
 # AXIOM final judge-readiness report
 
-> **Current closeout pointer — 2026-12-24.** This report records the V2 source/evidence release. The current closeout additionally investigated public hosting and found no authorized provider account, deploy workflow, managed demo database, production Auth0 configuration or worker deployment. Therefore the report's local-readiness claims remain valid, but no public hosted demo is claimed; see [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
+> **Current closeout pointer — 2026-12-24.** This report records the V2 source/evidence release. The public Railway synthetic demo is currently reachable and is supplemental read-only evidence; the last directly observed Railway image is `c3e532b`, while public GitHub `main` is `a86c83b`. No production-security or current-deployment-SHA claim is made; see [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
 
 **Review date:** 2026-12-24
 **Scope:** Final V2 release-readiness pass within the existing five-mission project. The approved V2 corrections add a separate human-approval Soroban contract, shared database-backed rate limiting, a credential-lock concurrency fix, privacy-safe competition wording, and judge documentation. The human-approval gate was deployed once to Stellar Testnet and its synthetic authorization transitions were verified; no payment capability, Mainnet deployment, or token transfer was initiated.
@@ -11,7 +11,7 @@ AXIOM has a coherent working website, a documented governance workflow, protecte
 
 This package has completed the locally actionable authenticated release checks and the authorized public release closeout. The supplied repository is public, `main` is published, the V2 manifest includes the new contract and rate-limit source, the SHA-256 clean clone passed, and GitHub Actions passed with official SHA-256-capable checkout and Node 24 actions. Root license ownership/provenance is still unconfirmed. A legitimate existing Chrome/Auth0 session completed the Admin browser journey against the protected PostgreSQL runtime, including the decision detail, proof export, and read-only independent chain verifier. Operator and Auditor live identities are not present in this workspace; their authorization boundaries remain covered by genuine role fixtures and automated tests, without claiming live role-browser evidence. Competition-specific legal and payment eligibility is outside this repository's evidence and remains an owner-controlled decision under the organizer's rules and applicable law.
 
-The public repository is https://github.com/sahariar-nur/axiom-financial-black-box. No DoraHacks submission is claimed.
+The public repository is https://github.com/sahariar-nur/axiom-financial-black-box. The public DoraHacks BUIDL page is https://dorahacks.io/build/56264; its current public record is non-private and non-archived and contains the repository and demo links. Owner-only category/edit state is not independently re-opened in this pass.
 
 ## Independent review summary
 
@@ -39,13 +39,13 @@ This neutral draft is prepared for the owner and has not been sent or published.
 
 ### Deployment and demo requirements
 
-The official rules do not require a publicly hosted AXIOM website when judges can clone the public repository, follow clear setup instructions, and run the product. They require Stellar Testnet or Mainnet functionality with contract IDs or transaction hashes plus clear run instructions or a live link; a demo video is optional. AXIOM provides the confirmed existing Testnet transaction, the deployed human-approval gate evidence below, README, and one-command website start instruction. An authenticated run requires judge-supplied PostgreSQL and Auth0 configuration described in `docs/PUBLIC_SETUP.md`; no public Auth0 credentials, database, or insecure demo bypass is claimed.
+The official rules do not require a publicly hosted AXIOM website when judges can clone the public repository, follow clear setup instructions, and run the product. They require Stellar Testnet or Mainnet functionality with contract IDs or transaction hashes plus clear run instructions or a live link; a demo video is optional. AXIOM provides the confirmed existing Testnet transaction, the deployed human-approval gate evidence below, README, one-command website start instruction, and a supplemental public synthetic demo. An authenticated run requires judge-supplied PostgreSQL and Auth0 configuration described in `docs/PUBLIC_SETUP.md`; no public Auth0 credentials, database, or insecure demo bypass is claimed.
 
 ## Rubric assessment (internal, not a predicted judge score)
 
 | Category | Evidence-based strengths | Weaknesses / evidence gap |
 |---|---|---|
-| Working product | Browser website routes and APIs exist; 161-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public application deployment was not requested and is not claimed. |
+| Working product | Browser website routes and APIs exist; 161-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. The public deployment is supplemental synthetic preview evidence, not production acceptance. |
 | Innovation | Distinct governance/evidence positioning around an agent-proposed financial action; Testnet commitment is real and scoped honestly. | No x402/MPP integration by design; judges may value direct payment innovation more. Product-market novelty has not been tested with users. |
 | Market fit | Plausible target profiles and interview hypotheses are documented without invented traction. | No interviews, pilot, customers, partnerships, quantified demand, or willingness-to-pay evidence. |
 | Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | The public repository has an honest initial commit plus a CI compatibility fix; GitHub Actions passed both application and contract jobs. |
@@ -56,7 +56,7 @@ The official rules do not require a publicly hosted AXIOM website when judges ca
 2. **Mission 2 — Live Stellar Testnet Anchor: COMPLETE WITH PRESERVED EVIDENCE.** The existing transaction is `SUCCESS` at ledger `6402452`, its contract event matches the commitment. The separate human-approval gate was deployed to Testnet and both synthetic three-role flows were independently verified below; no payment or token transfer occurred.
 3. **Mission 3 — Independent Proof Verification: COMPLETE WITH EVIDENCE.** The local chain verifier returned `status: verified` for the exported synthetic bundle and existing transaction. The verifier proves commitment and event integrity, not the truth of AI reasoning or payment execution.
 4. **Mission 4 — Browser Acceptance & Documentation: COMPLETE FOR OBSERVED SURFACES; MOBILE LIMITATION RECORDED.** Desktop and tablet Admin observations, landing/design-system routes, focus/reduced-motion CSS, and unauthenticated fallbacks were recorded. Live 390px and 360px browser journeys, and live Operator/Auditor identities, remain unverified in this environment.
-5. **Mission 5 — Hackathon Submission Readiness: READY WITH EXPLICIT OWNER ACTIONS.** The public repository, exact manifest, clean clone, README, official competition facts, rate-limit and contract evidence, and passing CI are ready. The owner must confirm project ownership/licensing, decide whether to record a genuine demo video, verify organizer requirements and applicable law, and submit on DoraHacks.
+5. **Mission 5 — Hackathon Submission Readiness: READY WITH EXPLICIT OWNER ACTIONS.** The public repository, exact manifest, clean clone, README, official competition facts, rate-limit and contract evidence, passing CI and public DoraHacks BUIDL page are ready. The owner must confirm project ownership/licensing, decide whether to record a genuine demo video, and verify organizer requirements and applicable law.
 
 ## Feature evidence matrix
 
@@ -193,4 +193,4 @@ The V2 release manifest contains exactly 161 public paths. The local `main` is c
 7. Collect real user interviews if market validation is desired. There is no feedback or adoption evidence today.
 8. The fresh PostgreSQL 18.7 migration/RLS/rate-limit concurrency run passed in an isolated verifier database; the verifier-created database and role were removed.
 
-**Outcome: READY WITH EXPLICIT OWNER ACTIONS.** The source release, public Testnet human-approval evidence, and real PostgreSQL verification are complete. Remaining owner actions are ownership confirmation for any root license, optional genuine demo recording, neutral organizer clarification, and the DoraHacks submission itself.
+**Outcome: READY WITH EXPLICIT OWNER ACTIONS.** The source release, public Testnet human-approval evidence, real PostgreSQL verification and public DoraHacks BUIDL record are complete. Remaining owner actions are ownership confirmation for any root license, optional genuine demo recording, neutral organizer clarification and final organizer/eligibility review.

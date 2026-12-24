@@ -1,6 +1,6 @@
 # AXIOM Deployment Record
 
-**Current checkpoint:** 2026-12-24
+**Current checkpoint:** 2026-12-24 (live endpoint rechecked at 14:46 UTC)
 **Status:** VERIFIED LIVE for the public synthetic demo; production-security acceptance remains deferred
 
 ## Railway resources
@@ -15,7 +15,7 @@
 - Build command: `npm ci && npm run build`
 - Dockerfile: `/Dockerfile`
 
-The active deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`. Railway reports **Deployment successful**. The live image is commit `c3e532b`; GitHub `main` is now `01e7537`, but the later commit was not observed deployed in this session. The public landing page and synthetic read-only demo are reachable over HTTPS:
+The last directly observed Railway deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`; Railway reported **Deployment successful** for that deployment. GitHub `main` is now `a86c83b`. The live `/demo`, `/api/demo`, and `/dashboard` endpoints were rechecked on 2026-12-24 and returned HTTP 200, but Railway's public HTTP response exposes no deployment SHA, so no newer deployed commit is claimed.
 
 - Landing page: <https://axiom-financial-black-box-production.up.railway.app/>
 - Public demo: <https://axiom-financial-black-box-production.up.railway.app/demo>
@@ -33,7 +33,7 @@ The live `/auth/profile` endpoint returned the authenticated session profile in 
 
 ## Source and deployment evidence
 
-Railway's GitHub App is connected to `sahariar-nur/axiom-financial-black-box`. The deployment was built from the pushed `main` commit `c3e532b`; the image contains the migration runner and public demo route. The service uses the existing encrypted Auth0 and database variables plus two non-secret demo selectors: `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID`.
+Railway's GitHub App is connected to `sahariar-nur/axiom-financial-black-box`. The last observed deployment was built from pushed `main` commit `c3e532b`; the image contains the migration runner and public demo route. The service uses the existing encrypted Auth0 and database variables plus two non-secret demo selectors: `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID`. The current GitHub SHA is recorded separately above; no public Railway metadata proves that it is deployed.
 
 The database is the isolated Railway Postgres service in the same project. Railway's pre-deploy command runs `npm run db:migrate`, and the hosted application read back the synthetic workspace, agent, policy, allowed and rejected decisions, commitment and outbox state.
 
@@ -41,14 +41,14 @@ The database is the isolated Railway Postgres service in the same project. Railw
 
 - Unauthenticated `GET /demo` rendered the deployed website and `GET /api/demo` returned hosted records marked `synthetic`.
 - The demo showed the active policy, synthetic agent, one allowed decision and one rejected decision.
-- The deployed proof verifier reported the allowed decision's commitment as `verified`.
+- The deployed proof verifier reported the allowed decision's commitment as `verified`; this means cryptographic commitment/proof integrity verification, not that the decision was correct or that a payment occurred.
 - The allowed decision's outbox record remains `queued`; confirmed anchors are `0`. No new Stellar transaction or signing key is claimed.
 - An unauthenticated `POST` to the normal decision API returned HTTP `403`.
 - The normal protected dashboard still requires Auth0. The public route is GET-only and exposes only the configured synthetic workspace.
 
 ## Acceptance still open
 
-- DoraHacks URL and AI category are saved and visible on the public submission.
+- The public DoraHacks BUIDL page is live and includes the repository and demo links. The previously saved `AI` category is historical submission evidence; the current public page does not expose owner edit fields for a fresh category check.
 - Full clean-browser Auth0 login/logout, MFA and recovery checks.
 - Standalone worker deployment or an explicitly verified schedule for the existing route-triggered outbox.
 - Cloud signing identity and a new anchor transaction; these are intentionally not configured.

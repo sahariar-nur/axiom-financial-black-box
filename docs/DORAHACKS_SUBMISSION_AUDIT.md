@@ -9,7 +9,9 @@
 
 **READY FOR HACKATHON EVALUATION — WITH EXPLICIT CONFIGURATION LIMITS**
 
-The public repository at GitHub `main` is the primary evaluation path and is at commit `02de1e8`. A clean clone installed dependencies, applied PostgreSQL migrations, passed 161/161 application tests, lint, typecheck, production build and all 5 Rust contract tests. The README now includes concrete database-role setup, Auth0 requirements, startup, demo boundaries, proof verification and the preserved Stellar transaction. The normal protected website remains Auth0-backed; the public Railway demo is a supplemental read-only synthetic preview. No final submit, publish, withdraw or reset control was used.
+The public repository at GitHub `main` is the primary evaluation path and is at commit `a86c83b`. A clean clone installed dependencies, applied PostgreSQL migrations, and the 2026-12-24 rerun passed 161/161 application tests, lint, typecheck and production build; the verified closeout run passed all 5 Rust contract tests. The README now includes concrete database-role setup, Auth0 requirements, startup, demo boundaries, proof verification and the preserved Stellar transaction. The normal protected website remains Auth0-backed; the public Railway demo is a supplemental read-only synthetic preview. No final submit, publish, withdraw or reset control was used.
+
+The public BUIDL page at <https://dorahacks.io/build/56264> was fetched on 2026-12-24. Its embedded record is public (`isPrivate=false`), not deleted, not archived, has `reviewStatus=1`, and includes the GitHub and Railway demo links. The current public page does not expose the owner edit form, so the previously saved `AI` category is historical submission evidence rather than a new category edit claim.
 
 ## B. Full submission checklist
 
@@ -78,7 +80,7 @@ No irreversible DoraHacks control was used. No submission was deleted, withdrawn
 ### High
 
 - None for the hackathon evaluation path. The preserved Testnet transaction is independently queryable; no new cloud anchor is claimed.
-- The Railway preview's active revision is documented as `c3e532b`, while public GitHub `main` is `02de1e8`. The preview is supplemental and may lag the repository.
+- The last directly observed Railway revision is `c3e532b`, while public GitHub `main` is `a86c83b`. The live endpoint is reachable, but its public response exposes no deployment SHA; the preview is supplemental and may lag the repository.
 
 ### Medium
 
