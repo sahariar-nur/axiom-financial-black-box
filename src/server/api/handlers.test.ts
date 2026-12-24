@@ -8,6 +8,7 @@ import type { AgentRecord, AgentStatus } from "../db/postgres-workspace-reposito
 import type { DecisionRecord, HistoricalReplayResult, PolicySimulationResult } from "../db/postgres-decision-ledger-repository";
 import type { OutboxRecord } from "../db/postgres-commitment-repository";
 import { ONE_TIME_OUTBOX_RECOVERY, OutboxRecoveryConflictError } from "../db/outbox-recovery";
+import { RateLimitExceededError } from "../db/postgres-rate-limiter";
 
 const userId = "10000000-0000-4000-8000-000000000001";
 const workspaceA = "20000000-0000-4000-8000-000000000001";
@@ -41,7 +42,7 @@ const simulationResult: PolicySimulationResult = {
   explanation: "Hypothetical result only. This simulation does not create, authorize, or execute a financial decision.",
 };
 
-function setup(options: { identity?: VerifiedIdentity | null; identityError?: boolean; memberWorkspace?: string; role?: WorkspaceRole | null; databaseError?: boolean; repositoryError?: boolean; securityError?: boolean; replayError?: boolean; simulationError?: boolean; simulationMissing?: boolean; conflict?: boolean; recoveryError?: Error } = {}) {
+function setup(options: { identity?: VerifiedIdentity | null; identityError?: boolean; memberWorkspace?: string; role?: WorkspaceRole | null; databaseError?: boolean; repositoryError?: boolean; securityError?: boolean; replayError?: boolean; simulationError?: boolean; simulationMissing?: boolean; conflict?: boolean; recoveryError?: Error; rateLimited?: boolean } = {}) {
   const calls: string[] = [];
   const handlers = createApiHandlers({
     identityVerifier: { verify: async () => {
@@ -77,6 +78,7 @@ function setup(options: { identity?: VerifiedIdentity | null; identityError?: bo
       authorizeDecision: async () => decisionRecord("authorized"),
     },
     agentSubmissionRepository: { createAgentDecision: async (token) => {
+      if (options.rateLimited) throw new RateLimitExceededError(17);
       if (!token || !token.startsWith("axm_agent_v1.")) throw new AgentAuthenticationError();
       return { decision: { ...decisionRecord(), submittedBy: agentId, submittedByUserId: null, submittedByAgentId: agentId, submissionSource: "agent" as const }, replayed: false };
     } },
@@ -97,6 +99,9 @@ function setup(options: { identity?: VerifiedIdentity | null; identityError?: bo
         if (options.recoveryError) throw options.recoveryError;
         return { id: ONE_TIME_OUTBOX_RECOVERY.outboxId, workspaceId: workspaceA, commitmentId: decisionId, network: "testnet", expectedContractId: null, state: "queued", attemptCount: 1, nextAttemptAt: new Date(0).toISOString(), leaseOwner: null, leaseExpiresAt: null, externalTransactionId: ONE_TIME_OUTBOX_RECOVERY.externalTransactionId, lastError: "original failure", reconciliationRequired: false, submittedAt: null, confirmedAt: null, verifiedContractId: null, verifiedEvent: null, lastVerificationResult: null, verifiedAt: null, createdAt: new Date(0).toISOString(), updatedAt: new Date(0).toISOString() } satisfies OutboxRecord;
       },
+    },
+    rateLimiter: options.rateLimited === undefined ? undefined : {
+      consume: async () => ({ allowed: !options.rateLimited, retryAfterSeconds: 17, remaining: options.rateLimited ? 0 : 29 }),
     },
     appOrigin: "https://axiom.example.test",
   });
@@ -493,6 +498,26 @@ test("agent submission requires bearer authentication and never accepts a client
   const accepted = await handlers.createAgentDecision(request("Bearer axm_agent_v1.credential.secret"));
   assert.equal(accepted.status, 201);
   assert.equal((await accepted.json()).decision.submissionSource, "agent");
+});
+
+test("sensitive agent and human-authorization writes return shared rate-limit responses", async () => {
+  const body = { amountMinor: "250", currency: "USD", actionCategory: "purchase", purpose: "Agent request", metadata: {}, evidence: [] };
+  const agentRequest = new Request("https://axiom.example.test/api/v1/agent/decisions", {
+    method: "POST", headers: { "content-type": "application/json", "idempotency-key": "agent-request-0001", authorization: "Bearer axm_agent_v1.synthetic-test-token" },
+    body: JSON.stringify(body),
+  });
+  const limited = setup({ rateLimited: true }).handlers;
+  const agentResponse = await limited.createAgentDecision(agentRequest);
+  assert.equal(agentResponse.status, 429);
+  assert.equal(agentResponse.headers.get("retry-after"), "17");
+  assert.deepEqual(await agentResponse.json(), { error: "rate_limited", retryAfterSeconds: 17 });
+
+  const authRequest = new Request("https://axiom.example.test/api/v1/workspaces/authorization", {
+    method: "POST", headers: { origin: "https://axiom.example.test", "content-type": "application/json" }, body: JSON.stringify({ decision: "approve", reason: "Reviewed" }),
+  });
+  const authResponse = await setup({ role: "operator", rateLimited: true }).handlers.authorizeDecision(authRequest, workspaceA, decisionId);
+  assert.equal(authResponse.status, 429);
+  assert.equal((await authResponse.json()).error, "rate_limited");
 });
 
 test("only Admin can manage agent credentials", async () => {

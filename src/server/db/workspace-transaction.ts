@@ -54,7 +54,7 @@ export async function withAgentCredentialTransaction<T>(token: string | null, ac
     await client.query("SELECT set_config('axiom.credential_lookup_id', $1, true)", [parsed.credentialId]);
     const result = await client.query<{ id: string; workspace_id: string; agent_id: string; secret_hash: string; expires_at: Date; revoked_at: Date | null; failed_attempts: number; locked_until: Date | null }>(
       `SELECT id, workspace_id, agent_id, secret_hash, expires_at, revoked_at, failed_attempts, locked_until
-       FROM axiom.agent_credentials WHERE id = $1 FOR SHARE`, [parsed.credentialId]);
+       FROM axiom.agent_credentials WHERE id = $1 FOR UPDATE`, [parsed.credentialId]);
     const credential = result.rows[0];
     const usable = credential && isAgentCredentialUsable(credential.expires_at, credential.revoked_at)
       && !isAgentCredentialLocked(credential.locked_until);

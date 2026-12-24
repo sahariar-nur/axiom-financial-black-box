@@ -10,6 +10,7 @@ import { PostgresAgentCredentialRepository } from "../db/postgres-agent-credenti
 import { PostgresCommitmentRepository } from "../db/postgres-commitment-repository";
 import { AnchorOutboxWorker } from "../db/postgres-outbox-worker";
 import { StellarTestnetAnchorAdapter } from "../stellar/testnet-anchor";
+import { PostgresRateLimiter } from "../db/postgres-rate-limiter";
 
 export function getApiHandlers() {
   const config = readAuth0Config();
@@ -26,6 +27,7 @@ export function getApiHandlers() {
     agentCredentialRepository: new PostgresAgentCredentialRepository(),
     commitmentRepository,
     anchorWorker: new AnchorOutboxWorker(commitmentRepository, new StellarTestnetAnchorAdapter()),
+    rateLimiter: new PostgresRateLimiter(),
     appOrigin: config.appBaseUrl,
   });
 }

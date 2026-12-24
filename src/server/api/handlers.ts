@@ -8,6 +8,8 @@ import { ACTION_CATEGORIES, type EvidenceReference, type PolicyInput, type Polic
 import { WorkspaceConflictError } from "../db/workspace-transaction";
 import type { PostgresAgentCredentialRepository } from "../db/postgres-agent-credential-repository";
 import { AgentAuthenticationError } from "../db/workspace-transaction";
+import type { PostgresRateLimiter } from "../db/postgres-rate-limiter";
+import { RateLimitExceededError } from "../db/postgres-rate-limiter";
 import type { PostgresCommitmentRepository } from "../db/postgres-commitment-repository";
 import type { AnchorOutboxWorker } from "../db/postgres-outbox-worker";
 import { ONE_TIME_OUTBOX_RECOVERY, SECOND_OUTBOX_RECOVERY, OutboxRecoveryBlockedError, OutboxRecoveryConflictError } from "../db/outbox-recovery";
@@ -25,6 +27,7 @@ export interface ApiHandlerDependencies extends WorkspaceAuthorizationDependenci
   readonly agentSubmissionRepository: Pick<PostgresDecisionLedgerRepository, "createAgentDecision">;
   readonly commitmentRepository: Pick<PostgresCommitmentRepository, "create" | "get" | "getForDecision" | "listOutbox" | "getOutbox" | "getSecurityIntegritySummary"> & Partial<Pick<PostgresCommitmentRepository, "getPrivateProofBundle">>;
   readonly anchorWorker: Pick<AnchorOutboxWorker, "processNext" | "reconcileNext"> & Partial<Pick<AnchorOutboxWorker, "recoverFailed" | "recoverSecondGeneration">>;
+  readonly rateLimiter?: Pick<PostgresRateLimiter, "consume">;
   readonly appOrigin: string;
 }
 
@@ -32,11 +35,20 @@ function json(status: number, body: unknown): Response {
   return Response.json(body, { status, headers: JSON_HEADERS });
 }
 
+function rateLimited(retryAfterSeconds: number): Response {
+  const retry = Math.max(1, Math.min(3600, Math.ceil(retryAfterSeconds)));
+  return new Response(JSON.stringify({ error: "rate_limited", retryAfterSeconds: retry }), {
+    status: 429,
+    headers: { ...JSON_HEADERS, "retry-after": String(retry) },
+  });
+}
+
 function failure(error: unknown): Response {
   if (error instanceof WorkspaceConflictError) return json(409, { error: "conflict" });
   if (error instanceof OutboxRecoveryConflictError) return json(409, { error: "recovery_not_eligible" });
   if (error instanceof OutboxRecoveryBlockedError) return json(503, { error: "recovery_unavailable" });
   if (error instanceof AgentAuthenticationError) return json(401, { error: "agent_authentication_required" });
+  if (error instanceof RateLimitExceededError) return rateLimited(error.retryAfterSeconds);
   if (error instanceof AuthorizationError) {
     if (error.code === "UNAUTHENTICATED") return json(401, { error: "authentication_required" });
     if (error.code === "FORBIDDEN") return json(403, { error: "access_denied" });
@@ -566,6 +578,10 @@ export function createApiHandlers(dependencies: ApiHandlerDependencies) {
       try {
         const principal = await authorizeWorkspaceRequest(request, workspaceId, "decision:authorize", dependencies);
         if (!UUID.test(decisionId)) return json(404, { error: "not_found" });
+        if (dependencies.rateLimiter) {
+          const limit = await dependencies.rateLimiter.consume("decision_authorization", `${principal.workspaceId}:${principal.userId}`, 30, 60);
+          if (!limit.allowed) return rateLimited(limit.retryAfterSeconds);
+        }
         const decision = await dependencies.decisionLedgerRepository.authorizeDecision(principal, decisionId, body.decision, body.reason.normalize("NFC").trim());
         return decision ? json(200, { decision }) : json(404, { error: "not_found" });
       } catch (error) { return failure(error); }

@@ -19,7 +19,7 @@ The anchor demonstrates that this commitment was recorded and can be checked for
 
 ## Product and verified capabilities
 
-AXIOM provides workspace-scoped administration, agent registration and bearer credential lifecycle, versioned policy evaluation, decision submission and review, append-only decision history, evidence references, private canonical salted SHA-256 commitments, durable anchor outbox processing and recovery, Soroban anchoring, transaction reconciliation, protected proof export, independent proof verification, and an Auditor read-only role. The browser interface is a responsive website. No AI model is connected, and no customer adoption or production deployment is claimed.
+AXIOM provides workspace-scoped administration, agent registration and bearer credential lifecycle, versioned policy evaluation, decision submission and review, append-only decision history, evidence references, private canonical salted SHA-256 commitments, durable anchor outbox processing and recovery, shared PostgreSQL rate limits, Soroban anchoring, a separate human-approval Soroban gate, transaction reconciliation, protected proof export, independent proof verification, and an Auditor read-only role. The browser interface is a responsive website. No AI model is connected, and no customer adoption or production deployment is claimed.
 
 The full [feature-to-code-to-test evidence matrix](docs/FINAL_JUDGE_READINESS_REPORT.md#feature-evidence-matrix) distinguishes automated coverage, live API/database checks, browser observations, and unverified areas. There are no committed screenshots yet; use the real app with synthetic demo data when capturing them.
 
@@ -34,6 +34,7 @@ flowchart LR
   Auth --> DB[(PostgreSQL: FORCE RLS, policies, decisions, audit, outbox)]
   DB --> Worker[Durable outbox worker]
   Worker -->|server-side signing, Testnet only| Contract[Soroban commitment anchor]
+  Approval[Human approval roles] --> ApprovalContract[Separate Soroban approval gate]
   Contract --> RPC[Stellar Testnet RPC]
   Export[Protected proof bundle] --> Verify[Independent verifier]
   Verify --> RPC
@@ -93,7 +94,11 @@ npm ls --depth=0
 npm audit
 cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check
 cargo test --workspace
+stellar contract build --package axiom-commitment-anchor --locked
+stellar contract build --package axiom-human-approval-gate --locked
 ```
+
+The human-approval gate is a separate Soroban contract source package. It stores only an opaque request commitment and immutable requester, reviewer, and approver roles. Each transition uses `Address.require_auth`; it does not transfer tokens or execute payments. Its Wasm is built and tested locally, but no new Testnet deployment or live three-role transition is claimed in this release.
 
 To verify the confirmed public transaction without submitting anything, use the explorer links above or query the public Testnet RPC. The project verifier additionally checks a privately exported proof bundle:
 
@@ -119,7 +124,7 @@ AXIOM targets fintech engineering teams, AI-agent platform builders, treasury an
 
 ## Competition status
 
-The official DoraHacks rules state that submissions open December 14, 2026 and close at `2026-12-29T20:00:00Z` (December 30, 2026 at 02:00 in Bangladesh, Asia/Dhaka); late submissions are not accepted. They require a public source repository, something running on Stellar Testnet or Mainnet with contract IDs or transaction hashes, and clear run instructions or a live link. A demo video is optional. Only work done during the submission period is scored, and the repository at the deadline is judged. The rubric is Working Product 30, Innovation 25, Market Fit 25, and Code Quality 20, with ties going to the higher Working Product score. Prizes are paid in XLM subject to identity, sanctions, tax, and legal checks. See the [official details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), and the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-24) for evidence and the unresolved Bangladesh eligibility/payment question. The public source repository is [sahariar-nur/axiom-financial-black-box](https://github.com/sahariar-nur/axiom-financial-black-box). No DoraHacks submission is claimed here.
+The official DoraHacks rules state that submissions open December 14, 2026 and close at `2026-12-29T20:00:00Z` (December 30, 2026 at 02:00 in Bangladesh, Asia/Dhaka); late submissions are not accepted. They require a public source repository, something running on Stellar Testnet or Mainnet with contract IDs or transaction hashes, and clear run instructions or a live link. A demo video is optional. Only work done during the submission period is scored, and the repository at the deadline is judged. The rubric is Working Product 30, Innovation 25, Market Fit 25, and Code Quality 20, with ties going to the higher Working Product score. Prizes are paid in XLM subject to identity, sanctions, tax, and legal checks. Jurisdiction-specific participation and payout eligibility require the participant's own official and legal review; this repository records no personal residency or legal conclusion. See the [official details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), and the [readiness report](docs/FINAL_JUDGE_READINESS_REPORT.md#competition-requirements-checked-2026-12-24). The public source repository is [sahariar-nur/axiom-financial-black-box](https://github.com/sahariar-nur/axiom-financial-black-box). No DoraHacks submission is claimed here.
 
 ## License and contribution provenance
 

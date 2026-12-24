@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import type { WorkspacePrincipal } from "../auth/principal";
 import { WorkspaceConflictError, withAgentCredentialTransaction, withWorkspaceTransaction } from "./workspace-transaction";
+import { PostgresRateLimiter, RateLimitExceededError } from "./postgres-rate-limiter";
 
 export const ACTION_CATEGORIES = ["transfer", "purchase", "investment", "withdrawal", "other"] as const;
 export type ActionCategory = (typeof ACTION_CATEGORIES)[number];
@@ -413,6 +414,8 @@ export function simulateCurrentPolicy(policy: SpendingPolicy | null, input: Poli
 }
 
 export class PostgresDecisionLedgerRepository {
+  constructor(private readonly rateLimiter = new PostgresRateLimiter()) {}
+
   async getPolicy(principal: WorkspacePrincipal): Promise<SpendingPolicy | null> {
     return withWorkspaceTransaction(principal, async (client) => {
       const result = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1`, [principal.workspaceId]);
@@ -541,6 +544,8 @@ export class PostgresDecisionLedgerRepository {
 
   async createAgentDecision(token: string | null, input: CreateDecisionInput): Promise<{ decision: DecisionRecord; replayed: boolean }> {
     return withAgentCredentialTransaction(token, async (client, agentPrincipal) => {
+      const rate = await this.rateLimiter.consumeOnClient(client, "agent_decision", agentPrincipal.credentialId, 30, 60);
+      if (!rate.allowed) throw new RateLimitExceededError(rate.retryAfterSeconds);
       const keyDigest = sha256("AXIOM:DECISION-IDEMPOTENCY:v1", input.idempotencyKey);
       const requestShape = { submissionSource: "agent", agentId: agentPrincipal.agentId, amountMinor: input.amountMinor, currency: input.currency,
         actionCategory: input.actionCategory, purpose: input.purpose, metadata: input.metadata, evidence: input.evidence };

@@ -1,6 +1,6 @@
 # Public repository file manifest
 
-**Gate date:** 2026-12-23
+**Gate date:** 2026-12-24
 
 This is the exact source manifest intended for the first public repository. It excludes local credentials, internal agent instructions, machine/operator wrappers, historical internal reports, build output, dependency caches, and generated analysis. No root project license is added because first-party ownership is not established in this checkout.
 
@@ -16,6 +16,11 @@ contracts/commitment-anchor/Cargo.toml
 contracts/commitment-anchor/src/lib.rs
 contracts/commitment-anchor/test_snapshots/test/anchors_once_and_exposes_record.1.json
 contracts/commitment-anchor/test_snapshots/test/rejects_zero_unsupported_and_duplicate.1.json
+contracts/human-approval-gate/Cargo.toml
+contracts/human-approval-gate/src/lib.rs
+contracts/human-approval-gate/test_snapshots/test/missing_auth_is_rejected_by_host.1.json
+contracts/human-approval-gate/test_snapshots/test/rejects_duplicate_requests_and_terminal_replay.1.json
+contracts/human-approval-gate/test_snapshots/test/requires_distinct_roles_and_authenticates_each_transition.1.json
 db/migrations/0001_workspace_security.sql
 db/migrations/0002_runtime_least_privilege.sql
 db/migrations/0003_identity_api_audit.sql
@@ -31,6 +36,7 @@ db/migrations/0012_bounded_second_outbox_recovery.sql
 db/migrations/0013_reconcile_recovery_generation.sql
 db/migrations/0014_allow_pending_anchor_reconciliation.sql
 db/migrations/0015_allow_processing_confirmation.sql
+db/migrations/0016_shared_rate_limits.sql
 docs/ARCHITECTURE.md
 docs/AXIOM_DEMO_EVIDENCE_2026-12-23.md
 docs/DATA_MODEL.md
@@ -147,6 +153,7 @@ src/server/db/postgres-decision-ledger-repository.ts
 src/server/db/postgres-identity-repository.ts
 src/server/db/postgres-outbox-worker.test.ts
 src/server/db/postgres-outbox-worker.ts
+src/server/db/postgres-rate-limiter.ts
 src/server/db/postgres-verifier.test.ts
 src/server/db/postgres-workspace-repository.test.ts
 src/server/db/postgres-workspace-repository.ts
