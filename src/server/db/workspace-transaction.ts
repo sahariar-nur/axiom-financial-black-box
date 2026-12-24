@@ -3,6 +3,7 @@ import { getPool } from "./pool";
 import type { WorkspacePrincipal } from "../auth/principal";
 import type { AgentPrincipal } from "../auth/principal";
 import { isAgentCredentialLocked, isAgentCredentialUsable, parseAgentCredential, verifyAgentCredential } from "../auth/agent-credential";
+import { RateLimitExceededError } from "./postgres-rate-limiter";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -81,6 +82,7 @@ export async function withAgentCredentialTransaction<T>(token: string | null, ac
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     if (error instanceof AgentAuthenticationError) throw error;
+    if (error instanceof RateLimitExceededError) throw error;
     if (error && typeof error === "object" && "code" in error && (error.code === "23505" || error.code === "23514")) throw new WorkspaceConflictError();
     console.error("Agent database operation failed", { errorType: error instanceof Error ? error.name : "UnknownError" });
     throw new Error("Agent operation failed.");
