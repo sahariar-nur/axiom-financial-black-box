@@ -176,5 +176,6 @@ The V2 release manifest contains exactly 161 public paths. The local `main` is c
 5. Produce real application screenshots using synthetic data. Never publish an exported proof bundle or personal information.
 6. Remote CI and public clean-clone verification are complete for the published repository.
 7. Collect real user interviews if market validation is desired. There is no feedback or adoption evidence today.
+8. A fresh PostgreSQL 18 migration/rate-limit concurrency run was not executed in this environment because no database password or connection string was supplied to the verifier. Run `npm run db:verify-postgres` with the operator-supplied local password before treating real-database rate-limit concurrency as independently evidenced.
 
 **Outcome: READY WITH EXPLICIT OWNER BLOCKERS.** The V2 source release and remote verification are complete. DoraHacks submission remains a separate owner-controlled action; jurisdiction-specific participation and XLM eligibility remain unconfirmed, and the prepared organizer inquiry is unsent.
