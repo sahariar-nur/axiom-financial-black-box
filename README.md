@@ -69,7 +69,7 @@ Decision details, policy versions, actor history, evidence reference keys, priva
 
 ## Judge quickstart
 
-Prerequisites: Node.js 24 or newer, Rust toolchain compatible with `soroban-sdk = 30.1.0`, and a PostgreSQL instance. The full authenticated website requires the user's own Auth0 application and PostgreSQL roles/configuration. There is no completely offline authenticated setup. Never use production credentials in a demo.
+Prerequisites: Node.js 24 or newer, Stellar CLI 30.1.0, a Rust toolchain compatible with `soroban-sdk = 30.1.0`, and a PostgreSQL instance. The full authenticated website requires the user's own Auth0 application and PostgreSQL roles/configuration. There is no completely offline authenticated setup. Never use production credentials in a demo.
 
 ```powershell
 git clone https://github.com/sahariar-nur/axiom-financial-black-box.git
