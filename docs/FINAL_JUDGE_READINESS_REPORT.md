@@ -42,7 +42,7 @@ The official rules do not require a publicly hosted AXIOM website when judges ca
 
 | Category | Evidence-based strengths | Weaknesses / evidence gap |
 |---|---|---|
-| Working product | Browser website routes and APIs exist; 159-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public application deployment was not requested and is not claimed. |
+| Working product | Browser website routes and APIs exist; 161-test reference is in repo docs; confirmed real Testnet anchor and independent verifier are present. | Authenticated Admin browser acceptance is demonstrated locally. A public application deployment was not requested and is not claimed. |
 | Innovation | Distinct governance/evidence positioning around an agent-proposed financial action; Testnet commitment is real and scoped honestly. | No x402/MPP integration by design; judges may value direct payment innovation more. Product-market novelty has not been tested with users. |
 | Market fit | Plausible target profiles and interview hypotheses are documented without invented traction. | No interviews, pilot, customers, partnerships, quantified demand, or willingness-to-pay evidence. |
 | Code quality | Locked dependencies, migrations, RLS tests, proof verifier, outbox recovery tests, Rust contract tests, and CI workflow are present. | The public repository has an honest initial commit plus a CI compatibility fix; GitHub Actions passed both application and contract jobs. |
@@ -113,7 +113,7 @@ Read-only local browser check on 2026-12-23 used the running Next.js website. Th
 
 A legitimate existing Chrome profile with an active Auth0 tenant session completed the protected Admin flow on 2026-12-23 using the protected Auth0 runtime configuration. The browser verified the workspace summary and Admin role, agent list/detail and registration form, policy version/evaluation and simulation form, decision ledger, decision details, commitment/anchor presentation, Security Center, and proof export. The exported synthetic bundle was independently verified read-only against the existing Testnet transaction. No AXIOM-originated console exception or unexpected application error was observed in the inspected screens.
 
-The same Chrome window was checked at full desktop width and a snapped tablet-width layout. Decision details and Security Center retained readable hierarchy, semantic labels, visible controls, and no horizontal overflow at the tablet width; the source CSS includes the 760px and 480px responsive rules and reduced-motion handling. Live 390px and 360px browser journeys were not available in this environment and remain unverified; the CSS breakpoints are source evidence only. A separate live Operator or Auditor identity is not present: the workspace reports one active Admin member. Role restrictions remain verified by genuine authorization/RLS fixtures and 159 automated tests, without claiming live role-browser evidence. Screenshots were captured from real synthetic application screens during the earlier Admin review and were not added to the public tree because they contain workspace identifiers.
+The same Chrome window was checked at full desktop width and a snapped tablet-width layout. Decision details and Security Center retained readable hierarchy, semantic labels, visible controls, and no horizontal overflow at the tablet width; the source CSS includes the 760px and 480px responsive rules and reduced-motion handling. Live 390px and 360px browser journeys were not available in this environment and remain unverified; the CSS breakpoints are source evidence only. A separate live Operator or Auditor identity is not present: the workspace reports one active Admin member. Role restrictions remain verified by genuine authorization/RLS fixtures and 161 automated tests, without claiming live role-browser evidence. Screenshots were captured from real synthetic application screens during the earlier Admin review and were not added to the public tree because they contain workspace identifiers.
 
 ## Clean clone, CI, and tests
 
@@ -136,7 +136,7 @@ An isolated temporary release copy containing exactly the final 161 manifest pat
 - `npm ls --depth=0`: passed.
 - `npm audit`: passed; 0 vulnerabilities.
 - `cargo fmt --all -- --check`: passed after installing rustfmt with rustup.
-- `cargo test --workspace --locked`: passed 2/2.
+- `cargo test --workspace --locked`: passed 5/5 (2 commitment-anchor, 3 human-approval-gate).
 - The supported Stellar CLI 30.1.0 builds passed for both packages: `axiom-commitment-anchor` produced the deterministic 6,943-byte Wasm with SHA-256 `1bd1f3111af69c664540c65e225542d668dd1047d6d0017f2c3326fd3fa245dc5` and exports `anchor`, `get_anchor`; `axiom-human-approval-gate` produced a 6,731-byte Wasm with SHA-256 `2d805c8d237d92654eb3312cc58adaa1c5a9c6789d3373d8c956088096499e92` and exports `__constructor`, `allow`, `get_request`, `reject`, `review`, `roles`, `submit`. Plain Cargo Wasm builds remain unsupported without Stellar CLI metadata (exit 101), so the documented CLI command is required.
 
 ## Security residuals and repository readiness
