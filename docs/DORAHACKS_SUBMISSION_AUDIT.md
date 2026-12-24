@@ -14,7 +14,7 @@ The submission is substantially truthful and professionally written. The public 
 
 A confident GO decision is blocked by:
 
-1. **No public demo URL is submitted.** The edit form contains only the GitHub link. The current deployment investigation found no authorized hosting account, provider CLI, deploy workflow, managed database, production Auth0 configuration or standalone worker deployment in the workspace. The application has no anonymous demo route, so a URL cannot be claimed without a real deployment and fresh-browser verification.
+1. **No public demo URL is submitted.** The edit form contains only the GitHub link. A Railway project and isolated Postgres service now exist, and Auth0 production callback/logout/origin values are configured. The public Railway landing URL is reachable and `/auth/profile` returned a live session profile, but the active deployment is still commit `36fb77c`; the current GitHub `main` (`1a116cd`) has not been picked up because Railway reports no repositories in its GitHub source editor. The application has no anonymous demo route, so the URL cannot be claimed until the current image, migrations, synthetic workspace and protected read-only journey pass fresh-browser verification.
 2. **Category/tag state is not confirmed as AI.** The edit modal's single-choice category controls showed no selected option, and the public page displays no category/tag. AI is the semantically correct primary category, but the saved state is blank in the inspected form. I did not change it because blank is a missing optional field, not demonstrably an incorrect selection, and no official category definition was exposed.
 3. **The public listing uses the default logo.** This is optional and not an eligibility failure, but it is less polished and makes the project less visually identifiable.
 4. **The repository and local records previously contained status-history inconsistencies.** The authoritative matrix in `docs/MASTER_PROJECT_AUDIT.md` now classifies current evidence and marks older checkpoints as historical. The documentation change itself is local until it is pushed to GitHub.
@@ -105,7 +105,7 @@ I opened the edit interface, category modal, and event management panel, then ex
 
 ### High
 
-- No public demo URL. Judges must configure Auth0/PostgreSQL to access the authenticated product, and no authorized hosting path is currently available.
+- No judge-ready demo URL. Railway hosting exists, but the source refresh, hosted migrations, synthetic workspace and protected read-only journey are still blocked.
 - Category state is blank/unconfirmed despite the requested AI classification.
 
 ### Medium
@@ -132,7 +132,10 @@ The submission is **truthful and technically credible**, with unusually strong d
 
 The minimum owner actions before calling it ready are:
 
-1. In an authorized Edge session, confirm the single-choice category is AI and save it only if the edit flow preserves the submission.
-2. Provide an authorized hosting account, isolated demo database, production Auth0 configuration and worker deployment; then verify the resulting HTTPS URL in a fresh browser before updating this submission.
+1. In an authorized DoraHacks edit session, confirm the single-choice category is AI and save it only if the edit flow preserves the submission.
+2. Authorize Railway GitHub App access to `sahariar-nur/axiom-financial-black-box`, then verify a deployment from current `main`, migrations, synthetic data, protected read-only access and fresh-browser behavior before updating this submission.
 3. Push the reconciled documentation and verify the public GitHub HEAD.
 4. Consider replacing the default project logo.
+
+
+

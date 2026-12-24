@@ -1,8 +1,8 @@
 # Architecture — Revised Soroban Testnet MVP
 
-> **Current-status pointer — 2026-12-24.** This architecture document contains dated design and implementation records. The authoritative current status is in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Older statements that call Auth0, PostgreSQL, Stellar or proof verification “unverified” describe earlier checkpoints and are superseded where the V2 evidence records a later pass. Production hosting remains unconfigured.
+> **Current-status pointer — 2026-12-24.** This architecture document contains dated design and implementation records. The authoritative current status is in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Older statements that call Auth0, PostgreSQL, Stellar or proof verification “unverified” describe earlier checkpoints and are superseded where the V2 evidence records a later pass. Railway hosting is partially configured: the public landing domain exists, but the active deployment is stale and judge-ready protected access is not verified.
 
-**Historical checkpoint status:** Phase 1 architecture was conditionally approved under D-031/D-032. The original Phase 3 **INCOMPLETE** and pre-V2 “live evidence unverified” wording is retained below for chronology; current classifications are in the master audit. Production hosting remains unconfigured.
+**Historical checkpoint status:** Phase 1 architecture was conditionally approved under D-031/D-032. The original Phase 3 **INCOMPLETE** and pre-V2 “live evidence unverified” wording is retained below for chronology; current classifications are in the master audit. Railway hosting is partially configured: the public landing domain exists, but the active deployment is stale and judge-ready protected access is not verified.
 
 ## Product boundary and trust claim
 
@@ -177,3 +177,4 @@ The server-only adapter uses @stellar/stellar-sdk 17.5.0, official Testnet RPC/H
 ## Phase 8 TTL decision
 
 The contract's persistent commitment map is a duplicate-protection and optional lookup aid. It is not the authoritative proof record. Stellar documentation states that persistent entries are archived at TTL expiry and can be restored; reading does not itself extend TTL. AXIOM's independent verification invariant is the authoritative SUCCESS transaction and exact emitted event. A future operational design may add scheduled extension or restore handling if long-term get_anchor lookup is required, but that is outside this targeted remediation and was not implemented.
+

@@ -158,3 +158,4 @@ The verifier treats imported bundles as untrusted input. It bounds total and can
 The verifier performs no network access or persistence. It does not trust AXIOM status fields or call the production commitment verifier. A valid result establishes consistency between the supplied salt, canonical snapshot, protocol metadata, and commitment digest. It does not establish truth, authorization outside the snapshot, or Stellar inclusion.
 
 The current v1 bundle has no authoritative chain response. Chain status is therefore explicitly unavailable.
+

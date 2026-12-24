@@ -1,6 +1,6 @@
 # AXIOM
 
-**Current release status (2026-12-24):** The website and protected workflow are implemented and verified locally, with direct Stellar Testnet and independent proof evidence documented below. AXIOM has **no public hosted demo URL** yet: deployment requires an authorized hosting account, isolated PostgreSQL, production Auth0 configuration and worker execution. Do not treat the illustrative landing-page preview or the Testnet links as a live hosted application.
+**Current release status (2026-12-24):** The website and protected workflow are implemented and verified locally, with direct Stellar Testnet and independent proof evidence documented below. A Railway project and isolated Postgres service now exist, and Auth0 production URLs are configured; however, the active Railway deployment is still an older commit and the current GitHub source has not been picked up. The public HTTPS landing page is reachable, but there is **no judge-ready hosted demo URL** until migrations, synthetic workspace data, protected dashboard access and fresh-browser authorization checks pass. Do not treat the landing page or Testnet links as proof that the hosted product is ready.
 
 **AXIOM is a browser-based governance and accountability layer for AI-agent financial decisions.**
 
@@ -168,3 +168,4 @@ The Rust workspace declares `Apache-2.0`, but no root project license is applied
 - [Public setup](docs/PUBLIC_SETUP.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Submission-period provenance](docs/SUBMISSION_PERIOD_PROVENANCE.md)
+

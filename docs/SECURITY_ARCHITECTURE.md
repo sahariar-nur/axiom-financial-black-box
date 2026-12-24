@@ -1,6 +1,6 @@
 # Security Architecture
 
-> **Current-status pointer — 2026-12-24.** The detailed controls and dated residuals below are retained. Current classifications are authoritative in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Earlier statements that all Auth0, PostgreSQL, Stellar or proof checks were open describe pre-V2 checkpoints. Production hosting, hosted secret custody and operational acceptance remain deferred.
+> **Current-status pointer — 2026-12-24.** The detailed controls and dated residuals below are retained. Current classifications are authoritative in [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md). Earlier statements that all Auth0, PostgreSQL, Stellar or proof checks were open describe pre-V2 checkpoints. Railway hosting and Auth0 provider configuration exist, but hosted migration/seed verification, worker operations, hosted secret custody and operational acceptance remain deferred.
 
 **Historical checkpoint status:** The original Phase 3 **INCOMPLETE** and pre-V2 open-gate wording is retained in the dated records below. Current implementation classifications and remaining hosted-production gates are in the master audit.
 
@@ -83,3 +83,4 @@ Contract input is exactly a 32-byte commitment plus supported protocol version a
 - Actual emitted contract event XDR is asserted in Rust tests, including exact topics and 32-byte data.
 - Direct adapter tests assert that send acceptance, timeouts, missing history, malformed events, wrong hashes, and wrong contract/protocol/commitment never produce confirmed.
 - Persistent contract storage is not the independent-proof anchor. Stellar's persistent entries can be archived and restored; the verified transaction event is the authoritative inclusion evidence. No unapproved TTL extension or restoration service was added.
+
