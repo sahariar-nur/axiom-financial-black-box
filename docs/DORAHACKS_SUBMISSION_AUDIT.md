@@ -71,7 +71,7 @@ The inspected edit form presented the choices as radio controls, so the interfac
 
 | Link | Result |
 |---|---|
-| GitHub repository | **PASS.** Public repository opened in Edge as `sahariar-nur/axiom-financial-black-box`, with `Public`, `main`, source folders, contracts, migrations, docs, `.env.example`, README, and 21 commits visible. |
+| GitHub repository | **PASS.** Public repository opened in Edge as `sahariar-nur/axiom-financial-black-box`, with `Public`, `main`, source folders, contracts, migrations, docs, `.env.example`, README, and 21 commits visible. The closeout documentation commit is now public at `58e63773b21c507afe5c117052d1dc559039fb6d45f307258a43925ffb3d7b6b`. |
 | Human approval contract | **PASS.** StellarExpert Testnet page resolved. It showed a WASM contract, hash prefix matching the documented `2d805c8d...96499e92`, deployment, and both synthetic ALLOW/REJECT flow transactions. |
 | Commitment anchor contract | **PASS.** StellarExpert Testnet page resolved. It showed the listed WASM contract and an `anchor(..., 1u32)` invocation. |
 | Commitment anchor transaction | **PASS.** StellarExpert showed transaction `cf0002...a9bf00` as `Successful`, ledger `6402452`, and invocation of the listed contract's `anchor` function. |
