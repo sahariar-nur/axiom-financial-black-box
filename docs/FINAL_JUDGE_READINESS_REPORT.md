@@ -115,18 +115,18 @@ The same Chrome window was checked at full desktop width and a snapped tablet-wi
 
 ## Clean clone, CI, and tests
 
-- Git metadata: SHA-256 repository on branch `main`, tracking the supplied public `origin`. Initial release commit: `54458f5bdfc4b868f0c24a499525c27846186cdd951115f985253b75e65343c3`. Current CI fix commit: `b720ba523a802abafdcb6e4d43d93cfaedc3c0fa418bf7e1f61d140cc79a6fc5`. Final public verification docs commit: `db8ba93d5492e321d47678da03cff050b2a78fc5334aede2de4917570a921940`.
-- Public clean-clone reproducibility: **passed** from `https://github.com/sahariar-nur/axiom-financial-black-box.git` at the published release, in a new SHA-256 clone with no project environment file.
-- CI: `.github/workflows/ci.yml` uses verified official `actions/checkout` v6.0.3 SHA-256 support and `actions/setup-node` v7.2.0 for Node 24, then runs `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. Final post-upgrade GitHub Actions run [51420251838](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51420251838) passed both jobs.
+- Git metadata: SHA-256 repository on branch `main`, tracking the supplied public `origin`. Code commit tested by the final CI and clean clone: `61299f28fdd1ab6553761331bd3ad48cf07c0a0f819e0cf7f88fc1df04306d8c`. The final report update is documentation-only and follows that tested code commit; the final public HEAD is verified locally and recorded in the owner handoff.
+- Public clean-clone reproducibility: **passed** from `https://github.com/sahariar-nur/axiom-financial-black-box.git` at code commit `61299f28…`, in a new SHA-256 clone with no project environment file.
+- CI: `.github/workflows/ci.yml` uses verified official `actions/checkout` v6.0.3 SHA-256 support and `actions/setup-node` v7.2.0 for Node 24, then runs `npm ci`, tests, lint, typecheck, production build, dependency listing and audit, plus stable Rust formatting and locked contract tests. Final code-commit GitHub Actions run [51522300050](https://github.com/sahariar-nur/axiom-financial-black-box/actions/runs/51522300050) passed both jobs.
 - Environment separation: CI runs ordinary deterministic source checks without Auth0/PostgreSQL secrets. Environment-specific integration checks stay local and require operator configuration.
-- Local test and dependency results: `npm ci` completed successfully and installed 207 packages. `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
+- Local test and dependency results: `npm ci` completed successfully and installed 206 packages (207 audited). `npm test` passed 159/159; lint, typecheck, production build, `npm ls --depth=0`, and `npm audit --audit-level=low` all passed; audit reported 0 vulnerabilities. The existing Axios override was updated from 1.21.0 to patched 1.22.0 after the fresh-clone audit surfaced the advisory. `cargo fmt --check` passes after installing the supported rustfmt component, and `cargo test --workspace --locked` passed 2/2 contract tests. Build output and `node_modules` remain ignored local artifacts.
 - Migration checksum/RLS: prior real-PostgreSQL result is documented; this release pass has not independently rerun it because current protected runtime configuration is not part of the repository environment.
 
 ### Isolated clean-source result
 
 An isolated temporary release copy containing exactly the final 154 manifest paths was created without `node_modules`, `.next`, `target`, environment files, logs, databases, or generated analysis. In that exact release copy:
 
-- `npm ci`: passed; 207 packages installed, 0 vulnerabilities.
+- `npm ci`: passed; 206 packages installed (207 audited), 0 vulnerabilities.
 - `npm test`: passed 159/159.
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
