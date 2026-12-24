@@ -1,6 +1,6 @@
 # AXIOM final judge-readiness report
 
-> **Current closeout pointer — 2026-12-24.** This report records the V2 source/evidence release. The public Railway synthetic demo is currently reachable and is supplemental read-only evidence; the last directly observed Railway image is `c3e532b`, while public GitHub `main` is `a86c83b`. No production-security or current-deployment-SHA claim is made; see [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
+> **Current closeout pointer — 2026-12-24.** This report records the V2 source/evidence release. The public Railway synthetic demo is currently reachable and is supplemental read-only evidence; the last directly observed Railway image is `c3e532b`, while the verified application source snapshot is `a86c83b` and the documentation-only closeout commit is `36701e9`. No production-security or current-deployment-SHA claim is made; see [`MASTER_PROJECT_AUDIT.md`](MASTER_PROJECT_AUDIT.md).
 
 **Review date:** 2026-12-24
 **Scope:** Final V2 release-readiness pass within the existing five-mission project. The approved V2 corrections add a separate human-approval Soroban contract, shared database-backed rate limiting, a credential-lock concurrency fix, privacy-safe competition wording, and judge documentation. The human-approval gate was deployed once to Stellar Testnet and its synthetic authorization transitions were verified; no payment capability, Mainnet deployment, or token transfer was initiated.

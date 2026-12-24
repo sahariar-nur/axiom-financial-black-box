@@ -15,7 +15,7 @@
 - Build command: `npm ci && npm run build`
 - Dockerfile: `/Dockerfile`
 
-The last directly observed Railway deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`; Railway reported **Deployment successful** for that deployment. GitHub `main` is now `a86c83b`. The live `/demo`, `/api/demo`, and `/dashboard` endpoints were rechecked on 2026-12-24 and returned HTTP 200, but Railway's public HTTP response exposes no deployment SHA, so no newer deployed commit is claimed.
+The last directly observed Railway deployment is `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c`, built from commit `c3e532b`; Railway reported **Deployment successful** for that deployment. The verified application source snapshot is `a86c83b`, followed by documentation-only closeout commit `36701e9`. The live `/demo`, `/api/demo`, and `/dashboard` endpoints were rechecked on 2026-12-24 and returned HTTP 200, but Railway's public HTTP response exposes no deployment SHA, so no newer deployed commit is claimed.
 
 - Landing page: <https://axiom-financial-black-box-production.up.railway.app/>
 - Public demo: <https://axiom-financial-black-box-production.up.railway.app/demo>
@@ -33,7 +33,7 @@ The live `/auth/profile` endpoint returned the authenticated session profile in 
 
 ## Source and deployment evidence
 
-Railway's GitHub App is connected to `sahariar-nur/axiom-financial-black-box`. The last observed deployment was built from pushed `main` commit `c3e532b`; the image contains the migration runner and public demo route. The service uses the existing encrypted Auth0 and database variables plus two non-secret demo selectors: `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID`. The current GitHub SHA is recorded separately above; no public Railway metadata proves that it is deployed.
+Railway's GitHub App is connected to `sahariar-nur/axiom-financial-black-box`. The last observed deployment was built from pushed `main` commit `c3e532b`; the image contains the migration runner and public demo route. The service uses the existing encrypted Auth0 and database variables plus two non-secret demo selectors: `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID`. The verified application source snapshot and later documentation-only closeout are recorded separately above; no public Railway metadata proves either is deployed.
 
 The database is the isolated Railway Postgres service in the same project. Railway's pre-deploy command runs `npm run db:migrate`, and the hosted application read back the synthetic workspace, agent, policy, allowed and rejected decisions, commitment and outbox state.
 
