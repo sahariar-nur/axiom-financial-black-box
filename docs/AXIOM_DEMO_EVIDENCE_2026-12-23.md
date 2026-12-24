@@ -2,7 +2,7 @@
 
 ## Database identity and record reconciliation
 
-The protected application runtime uses PostgreSQL database `axiom_runtime` on `127.0.0.1:5432` through the restricted `axiom_runtime_login` connection. The approved records were present; context-free inspection returned zero rows because the tables use FORCE RLS. Under the normal `axiom_app` transaction context, the workspace, Admin membership, agent, decision, commitment, outbox, attempts, and audit history were all verified.
+The protected application runtime uses a local PostgreSQL database through a restricted runtime connection. The approved synthetic records were present; context-free inspection returned zero rows because the tables use FORCE RLS. Under the normal application-role transaction context, the synthetic workspace, Admin membership, agent, decision, commitment, outbox, attempts, and audit history were all verified. Internal record identifiers are intentionally omitted from this public evidence.
 
 The original failed transaction hash remains preserved as historical evidence:
 
@@ -12,10 +12,7 @@ Its authoritative Testnet result was NOT_FOUND within the RPC retention window. 
 
 ## Confirmed anchor
 
-- Workspace: `a5a7e0d0-3b44-4c0b-9fd6-2fdd4a5e1c11`
-- Decision: `810efbe6-4ec2-42ce-93f2-eae446467333`
 - Commitment: `5d01d24ca6dd87100fe29183727f054b90b5239dcce7457cf11954525771c907`
-- Outbox: `72e4196c-c193-4190-986f-0d24b416f9c7`
 - Recovery generation: `2`
 - Transaction: `cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00`
 - Contract: `CBATZA3BW7IXSODEXIR75S7DAHJ775W4A3IOB6EOHK5RKBJ5MOV6VUK3`

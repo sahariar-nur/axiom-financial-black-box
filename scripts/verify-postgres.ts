@@ -251,15 +251,28 @@ async function main(): Promise<void> {
     assertPass(probeGone.rows[0].relation === null, "temporary default-privilege probe is removed before protected-table inventory");
     const functionGrants = await adminDb.query(`
       SELECT has_function_privilege('axiom_app', 'axiom.current_user_id()', 'EXECUTE') AS app_execute,
+             has_function_privilege('axiom_app', 'axiom.consume_rate_limit(text, integer, integer)', 'EXECUTE') AS rate_limit_execute,
              (SELECT count(*) FROM pg_proc p
               CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
               WHERE p.oid = 'axiom.current_user_id()'::regprocedure AND a.grantee = 0) AS public_grants
     `);
-    assertPass(functionGrants.rows[0].app_execute && Number(functionGrants.rows[0].public_grants) === 0, "axiom_app alone has EXECUTE on the tenant-context function");
+    assertPass(functionGrants.rows[0].app_execute && functionGrants.rows[0].rate_limit_execute && Number(functionGrants.rows[0].public_grants) === 0, "axiom_app alone has EXECUTE on the tenant-context and shared rate-limit functions");
+    const rateLimitAccess = await adminDb.query(`
+      SELECT has_table_privilege('axiom_app', 'axiom.rate_limit_buckets', 'SELECT') AS app_select,
+             has_table_privilege('axiom_app', 'axiom.rate_limit_buckets', 'INSERT') AS app_insert,
+             has_table_privilege('axiom_app', 'axiom.rate_limit_buckets', 'UPDATE') AS app_update,
+             has_table_privilege('axiom_app', 'axiom.rate_limit_buckets', 'DELETE') AS app_delete,
+             (SELECT count(*)
+              FROM pg_class c
+              CROSS JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a
+              WHERE c.oid = 'axiom.rate_limit_buckets'::regclass AND a.grantee = 0) AS public_grants
+    `);
+    const rateLimitPrivileges = rateLimitAccess.rows[0] as Record<string, boolean | string>;
+    assertPass(!rateLimitPrivileges.app_select && !rateLimitPrivileges.app_insert && !rateLimitPrivileges.app_update && !rateLimitPrivileges.app_delete && Number(rateLimitPrivileges.public_grants) === 0, "shared rate-limit table is not directly readable or writable by axiom_app or PUBLIC");
     const tables = await adminDb.query(`
       SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity, pg_get_userbyid(c.relowner) AS owner
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'axiom' AND c.relkind IN ('r', 'p')
+      WHERE n.nspname = 'axiom' AND c.relkind IN ('r', 'p') AND c.relname <> 'rate_limit_buckets'
     `);
     assertPass((tables.rowCount ?? 0) >= 15 && tables.rows.every((row) => row.relrowsecurity && row.relforcerowsecurity && row.owner === "axiom_owner"), "all migrated tenant tables are forced-RLS and owned by axiom_owner");
 
@@ -282,6 +295,7 @@ async function main(): Promise<void> {
     const scoped = await pool.connect();
     try {
       await assert.rejects(() => scoped.query("SELECT id FROM axiom.workspaces"), (error: { code?: string }) => error.code === "42501");
+      await assert.rejects(() => scoped.query("SELECT bucket_key FROM axiom.rate_limit_buckets"), (error: { code?: string }) => error.code === "42501");
       recordPass("runtime login cannot access application tables before SET ROLE");
       await scoped.query("BEGIN");
       await scoped.query("SELECT set_config('axiom.user_id', $1, true), set_config('axiom.workspace_id', $2, true)", [userA, workspaceA]);
@@ -388,6 +402,31 @@ async function main(): Promise<void> {
       assert.equal(revoked.rowCount, 0);
       await scoped.query("ROLLBACK");
       recordPass("revoked membership is not visible to runtime role");
+
+      const rateLimitKey = `postgres-verifier:${randomUUID()}`;
+      const consume = async (): Promise<{ allowed: boolean; retry_after_seconds: number; remaining: number }> => {
+        const client = new Client({ connectionString: runtimeUrl });
+        await client.connect();
+        try {
+          await client.query("BEGIN");
+          await client.query("SET LOCAL ROLE axiom_app");
+          const result = await client.query("SELECT allowed, retry_after_seconds, remaining FROM axiom.consume_rate_limit($1, 2, 60)", [rateLimitKey]);
+          await client.query("COMMIT");
+          return result.rows[0] as { allowed: boolean; retry_after_seconds: number; remaining: number };
+        } catch (error) {
+          await client.query("ROLLBACK").catch(() => undefined);
+          throw error;
+        } finally {
+          await client.end();
+        }
+      };
+      const rateLimitResults = await Promise.all(Array.from({ length: 5 }, () => consume()));
+      const allowedCount = rateLimitResults.filter((result) => result.allowed).length;
+      const denied = rateLimitResults.filter((result) => !result.allowed);
+      assert.equal(allowedCount, 2);
+      assert.equal(denied.length, 3);
+      assert(denied.every((result) => result.retry_after_seconds >= 1 && result.remaining === 0));
+      recordPass("shared PostgreSQL rate limiter is atomic under concurrent requests and returns retry-after data for 429 handling");
     } finally {
       scoped.release();
     }
