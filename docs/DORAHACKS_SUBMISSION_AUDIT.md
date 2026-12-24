@@ -78,7 +78,7 @@ No irreversible DoraHacks control was used. No submission was deleted, withdrawn
 ### High
 
 
-- No new cloud Stellar anchor is configured; the hosted outbox remains `queued` and confirmed anchors remain `0`.
+- No new cloud Stellar anchor is configured; the hosted outbox remains `queued` and confirmed anchors remain `0`.\n- Railway has not yet been observed deploying the later GitHub `main` commit `01e7537`; the verified public demo remains on active image `c3e532b`.
 
 ### Medium
 
