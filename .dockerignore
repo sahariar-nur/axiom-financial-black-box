@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+.next
+target
+graphify-out
+docs
+*.log
+.env*
+!.env.example
