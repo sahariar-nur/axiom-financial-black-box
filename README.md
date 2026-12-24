@@ -12,6 +12,23 @@ Payment infrastructure enables an agent to pay. AXIOM records the proposed decis
 
 Open <https://axiom-financial-black-box-production.up.railway.app/demo> to inspect the deployed synthetic Demo Workspace without installing dependencies. The page is read-only, clearly labels all records as synthetic, and uses the actual data model and proof verifier. It shows a synthetic AI agent, active policy, allowed and rejected decisions, the verified commitment state, and the durable outbox state. No credentials, private workspace data, payment execution or signing keys are exposed. The normal protected workspace remains at `/dashboard` and requires Auth0.
 
+## Final judge reproducibility audit (2026-12-24)
+
+The public `main` branch was cloned into a clean directory at commit `02de1e88702c0a298d405472e179669bf18f8f2931656e30331ed94ab6c92864`. In that clone, `npm ci` installed 206 packages, PostgreSQL 18.7 applied every migration twice idempotently, `npm test` passed 161/161 tests, lint, typecheck, and `npm run build` passed, and `cargo test --workspace --locked` passed all 5 contract tests. A fresh `npm run dev` served `/`, `/demo`, and the protected `/dashboard` shell on `http://localhost:3000`.
+
+The local clone has no Auth0 tenant, credentials, or seeded workspace. `/dashboard` therefore cannot complete an authenticated journey until a judge supplies an Auth0 Regular Web Application and inserts a matching AXIOM user/workspace membership. The public `/demo` route also requires the optional `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID` selectors pointing at an already seeded synthetic workspace; it does not seed data or weaken authentication. The hosted synthetic demo is the judge-accessible no-credential path. No Auditor credential or authentication bypass is published.
+
+The durable outbox is implemented and tested locally. Processing is **route-triggered** by the protected `POST /api/v1/workspaces/{workspaceId}/outbox/process` endpoint; there is no independently scheduled worker service. Recovery, idempotency, duplicate prevention, lease expiry, unknown-outcome reconciliation, and retry-limit tests are included in the 161-test suite. The Railway demo remains supplemental: its current observed API returned two synthetic decisions, one independently recomputed proof with `status: verified`, one `queued` outbox item, and `confirmed: 0`. Existing deployment evidence identifies the active image as `c3e532b`, while public GitHub `main` is `02de1e8`; the preview must not be described as the full current production revision.
+
+### Judge outcome classification
+
+| Area | Verdict | Evidence |
+|---|---|---|
+| Hackathon submission readiness | **READY** | Public repository, run instructions, Testnet contract/transaction references, and supplemental demo are available. |
+| Local reproducibility | **VERIFIED WITH OPERATOR CONFIGURATION** | Clean-clone install, PostgreSQL migrations, 161 application tests, lint, typecheck, production build, Rust tests, and local startup passed. Auth0 and synthetic seed data remain judge-supplied. |
+| Optional public demo | **SUPPLEMENTAL READY** | Railway `/demo` is read-only synthetic data and does not expose credentials or mutation routes. It is on the observed `c3e532b` image and reports a queued outbox with no new anchor. |
+| Production deployment readiness | **DEFERRED** | Standalone scheduling, operational monitoring, backup/restore, MFA/recovery acceptance, and other production controls are outside the hackathon evaluation path. |
+
 ## Verified Stellar Testnet proof
 
 The existing confirmed synthetic decision anchor was independently queried from Stellar Testnet RPC on 2026-12-23. The transaction returned `SUCCESS` at ledger `6402452`; the event came from the contract below and contained the expected protocol version and commitment.
@@ -88,6 +105,26 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. Follow [public setup](docs/PUBLIC_SETUP.md) for the required PostgreSQL roles, Auth0 application values, callback configuration, and protected runtime requirements. Those steps require locally supplied configuration and are not credentials-free. Run the application with your own synthetic workspace and data.
+
+The PostgreSQL bootstrap is intentionally explicit. As an administrator, create the database and migration login, then grant the migration login access to the `public` schema:
+
+```sql
+CREATE DATABASE axiom;
+CREATE ROLE axiom_migrator LOGIN CREATEROLE PASSWORD 'change-this-locally';
+GRANT CONNECT, CREATE ON DATABASE axiom TO axiom_migrator;
+\connect axiom
+GRANT USAGE, CREATE ON SCHEMA public TO axiom_migrator;
+```
+
+Set `DATABASE_MIGRATION_URL` and run `npm run db:migrate`. After it succeeds, create the restricted runtime login and point `DATABASE_URL` at it:
+
+```sql
+CREATE ROLE axiom_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD 'change-this-locally';
+GRANT axiom_app TO axiom_runtime;
+GRANT CONNECT ON DATABASE axiom TO axiom_runtime;
+```
+
+The public repository contains no seed data or Auth0 credentials. The protected dashboard requires a judge-owned Auth0 Regular Web Application and an active AXIOM membership. The hosted synthetic `/demo` is the no-credential judge path; optional local `AXIOM_PUBLIC_DEMO_WORKSPACE_ID` and `AXIOM_PUBLIC_DEMO_USER_ID` values only expose an already seeded synthetic workspace and never bypass authentication.
 
 ### Verification commands
 

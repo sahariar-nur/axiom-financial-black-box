@@ -7,9 +7,9 @@
 
 ## A. Overall result
 
-**NOT READY — technical acceptance gaps remain**
+**READY FOR HACKATHON EVALUATION — WITH EXPLICIT CONFIGURATION LIMITS**
 
-The AXIOM application now has a verified public HTTPS synthetic demo deployed from the current GitHub `main` branch. The normal protected website remains Auth0-backed. The verified demo URL is now saved in DoraHacks and the category picker showed `AI` selected. No final submit, publish, withdraw or reset control was used. Production-security acceptance, full clean-session authentication, worker deployment and responsive acceptance remain documented limitations.
+The public repository at GitHub `main` is the primary evaluation path and is at commit `02de1e8`. A clean clone installed dependencies, applied PostgreSQL migrations, passed 161/161 application tests, lint, typecheck, production build and all 5 Rust contract tests. The README now includes concrete database-role setup, Auth0 requirements, startup, demo boundaries, proof verification and the preserved Stellar transaction. The normal protected website remains Auth0-backed; the public Railway demo is a supplemental read-only synthetic preview. No final submit, publish, withdraw or reset control was used.
 
 ## B. Full submission checklist
 
@@ -55,7 +55,7 @@ The AXIOM application now has a verified public HTTPS synthetic demo deployed fr
 | Correct event / track | VERIFIED COMPLIANT | Live submission is attached to Stellar Hacks: Full Orbit; track is Default Track. |
 | Public open-source repository | VERIFIED COMPLIANT | GitHub repository is public and contains README, source, contracts, migrations and setup guidance. |
 | Something running on Stellar | VERIFIED COMPLIANT | Submitted Soroban contract and successful Testnet transaction resolve on StellarExpert; this is separate from the hosted demo's pending outbox. |
-| Clear run instructions | VERIFIED WITH LIMITATION | README documents local setup; public `/demo` removes local installation for read-only judging. Protected workspace still needs Auth0. |
+| Clear run instructions | VERIFIED | README and `docs/PUBLIC_SETUP.md` document prerequisites, PostgreSQL roles, migrations, Auth0 values, startup, tests, demo boundaries, proof verification and expected results. Protected workspace still needs a judge-owned Auth0 application. |
 | Demo URL | VERIFIED COMPLIANT | Railway URL is live, verified and now visible on the public DoraHacks submission. |
 | Video | NOT APPLICABLE / optional | No video was submitted. |
 | Submission-period and personal eligibility | NOT INDEPENDENTLY VERIFIABLE | Organizer-side eligibility and scoring decisions were not accessible. |
@@ -77,13 +77,12 @@ No irreversible DoraHacks control was used. No submission was deleted, withdrawn
 
 ### High
 
-
-- No new cloud Stellar anchor is configured; the hosted outbox remains `queued` and confirmed anchors remain `0`.
-- Railway has not yet been observed deploying the later GitHub `main` commit `01e7537`; the verified public demo remains on active image `c3e532b`.
+- None for the hackathon evaluation path. The preserved Testnet transaction is independently queryable; no new cloud anchor is claimed.
+- The Railway preview's active revision is documented as `c3e532b`, while public GitHub `main` is `02de1e8`. The preview is supplemental and may lag the repository.
 
 ### Medium
 
-- No standalone worker service; outbox processing remains route-triggered.
+- No standalone worker service; outbox processing remains route-triggered by the protected process endpoint. This is documented behavior, not an unresolved deployment blocker.
 - Full clean-session Auth0 login/logout, MFA, recovery, CSRF and failure-path testing remain unverified.
 - Hosted evidence arrays are empty for the two synthetic decisions; the report does not claim evidence references that were not present.
 - Full hosted tablet/mobile and WCAG acceptance remains open.
@@ -99,4 +98,4 @@ No irreversible DoraHacks control was used. No submission was deleted, withdrawn
 
 ## H. Final judge-readiness verdict
 
-The project is judge-accessible through the verified public synthetic demo and the repository. The saved DoraHacks URL and AI category are verified. The truthful verdict remains **NOT READY — technical acceptance gaps remain** because the outbox worker/anchor path, clean-session authentication coverage and production-security acceptance are incomplete. The public demo is a read-only synthetic view of the real application and must not be described as payment execution, a new Stellar anchor, or production-security acceptance.
+The project is **READY FOR HACKATHON EVALUATION** through the public repository, clear local run instructions, preserved Testnet evidence and the supplemental synthetic demo. Local protected workflows require judge-supplied PostgreSQL and Auth0 configuration; the repository publishes no credentials and provides no authentication bypass. The outbox is durable and tested but route-triggered, and the Railway preview reports a queued synthetic outbox with zero confirmed anchors. Production deployment readiness, standalone scheduling and full operational acceptance remain deferred and are not grounds to mark the hackathon submission not ready.

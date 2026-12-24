@@ -13,9 +13,6 @@
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --import tsx --test src/server/**/*.test.ts",
     "db:migrate": "tsx src/server/db/migrate.ts",
-    "db:inspect-runtime": "tsx scripts/inspect-local-runtime.ts",
-    "db:inspect-anchor": "tsx scripts/inspect-anchor-state.ts",
-    "db:assert-runtime-migrations": "tsx scripts/inspect-local-runtime.ts --require-complete",
     "db:verify-postgres": "tsx scripts/verify-postgres.ts",
     "proof:verify": "tsx scripts/verify-proof-bundle.ts",
     "proof:verify-chain": "node --conditions=react-server --import tsx scripts/verify-chain-proof.ts"

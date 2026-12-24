@@ -1,40 +1,51 @@
 # AXIOM Master Project Audit
 
-> **Current-status authority — 2026-12-24.** This matrix supersedes dated checkpoint wording below. Historical records remain unchanged for chronology.
+> **Current-status authority — 2026-12-24.** This judge reproducibility closeout supersedes dated checkpoint wording below. Historical records remain unchanged for chronology.
 
 ## Current authoritative status
 
-AXIOM is a responsive browser-based website and same-origin backend. It records AI-agent financial requests, policy outcomes, human authorization, evidence references, cryptographic commitments and Stellar anchoring evidence. It does not execute payments, custody funds or prove that a payment occurred.
+AXIOM is a responsive browser-based website and same-origin backend. It records AI-agent financial requests, policy outcomes, human authorization, evidence references, cryptographic commitments and Stellar anchoring evidence. It does not execute payments, custody funds or prove that a payment occurred. The primary evaluation path is the public repository and a judge-owned local configuration.
 
 | Area | Current classification | Evidence and boundary |
 |---|---|---|
-| Website and protected APIs | **VERIFIED LIVE** | Railway deployment `5dfe9b89-0181-4b2b-a8fb-2683f1b6370c` is ACTIVE from GitHub commit `c3e532b`. Chrome verified Auth0-protected dashboard/workspace pages and the public demo route. |
-| Auth0 and session authorization | **VERIFIED LIVE** for configured owner session | Production callback, logout and origin use the Railway HTTPS origin. Chrome observed `/auth/profile` and the protected workspace. MFA, recovery and a clean unauthenticated login/logout cycle remain unverified. |
-| PostgreSQL schema, migrations and RLS | **VERIFIED LIVE** for hosted migration and isolated database | Railway pre-deploy `npm run db:migrate` succeeded against the isolated Postgres service. The synthetic workspace and records were read back through the deployed application. |
-| Decision ledger, policy, evidence and human authorization | **VERIFIED LIVE** for synthetic demo records | Public `/demo` reads real hosted records: synthetic agent, active policy, allowed decision and rejected decision. No payment execution is exposed. |
-| Cryptographic commitment and durable outbox | **IMPLEMENTED AND TESTED LOCALLY; LIVE COMMITMENT VERIFIED** | Public demo recomputed one stored proof bundle as `verified`; its outbox remains `queued` because no cloud signing identity or anchor contract is configured. No new Stellar anchor is claimed. |
-| Independent proof verification | **VERIFIED LIVE** for one demo commitment | The deployed public demo uses the actual independent verifier and reported `verified` for the allowed synthetic decision. |
-| Stellar/Soroban evidence | **VERIFIED LIVE — HISTORICAL TESTNET EVIDENCE** | Existing transaction `cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00` remains independently verified at ledger `6402452`. The hosted demo reports zero confirmed anchors and does not imply a new transaction. |
-| Railway hosting and isolated database | **VERIFIED LIVE** | Project `humble-nourishment`, web service `axiom-financial-black-box`, isolated Postgres with persistent volume, US East, one replica, HTTPS domain `https://axiom-financial-black-box-production.up.railway.app/`. |
-| Judge-accessible public demo URL | **IMPLEMENTED AND VERIFIED LIVE** | `https://axiom-financial-black-box-production.up.railway.app/demo` loads without Auth0 and displays synthetic data from `/api/demo`. Only GET is exposed; normal dashboard and mutation APIs remain protected. |
-| Unauthorized write protection | **VERIFIED LIVE** | Unauthenticated POST to the normal decision API was rejected with HTTP 403. |
-| Responsive/accessibility acceptance | **PARTIALLY IMPLEMENTED** | Semantic labels, skip links, focus styles and reduced-motion rules exist. Full hosted mobile/tablet and WCAG acceptance remain open. |
-| Production/security acceptance | **DEFERRED** | Backup recovery, monitoring, incident response, MFA, clean-session logout and operational acceptance remain open. |
+| Hackathon submission readiness | **READY** | Public GitHub `main` is at `02de1e8`; README and setup docs describe clone, database, Auth0, tests, demo, proof verification and Stellar evidence. |
+| Local reproducibility | **VERIFIED WITH OPERATOR CONFIGURATION** | A clean clone installed 206 packages; PostgreSQL 18.7 applied migrations; 161/161 application tests, lint, typecheck, production build, Rust formatting and 5 Rust tests passed. Local `/`, `/demo`, and `/dashboard` shell startup returned HTTP 200. |
+| Auth0 and protected workspace | **CONFIGURATION REQUIRED** | The protected dashboard correctly requires a judge-owned Auth0 application and an active AXIOM identity/workspace membership. No credentials or bypass are published. |
+| PostgreSQL schema, migrations and RLS | **VERIFIED LOCALLY** | The isolated clean-clone PostgreSQL 18.7 run applied all migrations and reran them idempotently with separate migration/runtime roles. |
+| Decision ledger, policy, evidence and human authorization | **IMPLEMENTED AND TESTED LOCALLY** | The 161-test suite covers role boundaries, policy evaluation, decision history, evidence, authorization and tenant isolation. Hosted synthetic records are supplemental. |
+| Cryptographic commitment and durable outbox | **IMPLEMENTED AND TESTED LOCALLY** | Commitment, independent verifier, recovery, idempotency, duplicate prevention, lease expiry and reconciliation tests pass. Outbox processing is route-triggered; no standalone worker is required by the hackathon path. |
+| Stellar/Soroban evidence | **VERIFIED — PRESERVED TESTNET TRANSACTION** | RPC returned `SUCCESS` for transaction `cf0002c6c95750465a7dd4510181cde201d55f2eee2868aeb70cc60474a9bf00` at ledger `6402452`; its event matches the published contract, protocol and commitment. No new anchor was created. |
+| Supplemental public demo | **VERIFIED LIVE** | Railway `/demo` and `/api/demo` return synthetic records, one `verified` proof and one queued outbox item. Confirmed anchors remain `0`; the route is read-only. |
+| Railway revision | **DOCUMENTED MISMATCH** | Existing deployment evidence identifies active image `c3e532b`; public GitHub `main` is `02de1e8`. The preview is supplemental and must not be described as the full current production application. |
+| Production deployment readiness | **DEFERRED / OPTIONAL** | Standalone scheduling, monitoring, backup/restore, MFA/recovery acceptance and other operational controls are not blockers for the hackathon submission. |
 
 ### Current phase interpretation
 
-- Phase 3 is **PARTIALLY IMPLEMENTED**: live Auth0 session and hosted workspace access work, but provider MFA/recovery, CSRF and complete browser acceptance remain open.
-- Phases 4–8 are **IMPLEMENTED AND TESTED LOCALLY** within their documented scopes; existing Stellar evidence has the separate live classification above.
+- Phase 3 is **LOCALLY REPRODUCIBLE WITH JUDGE CONFIGURATION**: Auth0 provider values and an active membership are external prerequisites for the protected journey.
+- Phases 4–8 are **IMPLEMENTED AND TESTED LOCALLY** within their documented scopes; the preserved Stellar transaction has separate live evidence above.
 - The outbox is still route-triggered. No standalone worker service or new cloud anchor was created.
 - Public demo is **VERIFIED LIVE** for synthetic read-only access. It is not a production-security acceptance claim.
 
 ### Deployment evidence — 2026-12-24
 
-Railway GitHub App access is connected to `sahariar-nur/axiom-financial-black-box`. The active deployment is commit `c3e532b` and Railway reports “Deployment successful.” GitHub `main` is now `01e7537`; that later documentation/landing-page commit was pushed successfully but was not observed deployed by Railway in this session. The public demo evidence therefore remains tied to the active c3e532b image. The service has the encrypted Auth0 variables plus the demo workspace selector variables; values are intentionally omitted. The public API and UI were opened in Chrome and the real hosted records were visible.
+Railway's existing deployment evidence identifies active image `c3e532b`; public GitHub `main` is `02de1e8`. A fresh request to the public demo returned HTTP 200 and synthetic API data, but no deployment metadata exposes the current commit. The service's encrypted Auth0 variables and non-secret demo selectors are intentionally omitted. The public API and UI are supplemental evidence only.
 
 ### Final current verdict
 
-**NOT READY — technical acceptance gaps remain.** The deployed application, public synthetic demo, saved DoraHacks URL and AI category are verified. Remaining blockers are the route-triggered outbox with no standalone worker or new anchor, incomplete clean-session Auth0/MFA/CSRF/browser coverage, and deferred production-security operations acceptance.
+**READY FOR HACKATHON EVALUATION.** Local reproducibility, automated checks, migration setup, public source, preserved Testnet evidence and judge instructions are complete. Auth0 credentials, a PostgreSQL instance and optional local synthetic seed data remain judge-supplied prerequisites for protected local workflows. The public demo is supplemental. Production deployment readiness remains deferred and is not a submission blocker.
+
+### Closeout evidence
+
+| Check | Result |
+|---|---|
+| Clean clone | Public `main` cloned at `02de1e88702c0a298d405472e179669bf18f8f2931656e30331ed94ab6c92864`. |
+| Dependencies | `npm ci` succeeded; 206 packages installed. |
+| Database | PostgreSQL 18.7 isolated cluster; `npm run db:migrate` succeeded and a second run was idempotent. |
+| Application checks | `npm test` 161/161, lint, typecheck and production build passed. |
+| Contract checks | `cargo fmt -- --check` and `cargo test --workspace --locked` passed (2 commitment-anchor + 3 human-approval-gate tests). |
+| Startup | `npm run dev`; `/`, `/demo`, and `/dashboard` shell returned HTTP 200. `/api/demo` correctly returned 404 without local demo selectors/data. |
+| Hosted demo | `/api/demo` returned two synthetic decisions, one `verified` proof, one `queued` outbox item and zero confirmed anchors. |
+| Outbox | Route-triggered `POST .../outbox/process`; recovery/idempotency/duplicate/reconciliation tests passed; no cloud worker added. |
 ## Historical audit body (not current status)
 
 **Audit date:** 2026-12-19

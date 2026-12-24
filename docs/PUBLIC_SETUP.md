@@ -1,6 +1,6 @@
 # Public setup
 
-AXIOM is a browser website with a same-origin Next.js backend. A reproducible local run needs the developer's own PostgreSQL instance and Auth0 Regular Web Application configuration. The repository does not contain credentials, a shared database, or a credentials-manager dependency.
+AXIOM is a browser website with a same-origin Next.js backend. A reproducible local run needs the developer's own PostgreSQL instance and Auth0 Regular Web Application configuration. The repository does not contain credentials, a shared database, or a credentials-manager dependency. The public `/demo` route is enabled only when the operator supplies two IDs for an already seeded synthetic workspace; it does not create data and it never bypasses Auth0 for the protected workspace.
 
 ## Prerequisites
 
@@ -25,6 +25,29 @@ Set the placeholder values in your local environment only:
 - `APP_BASE_URL`: normally `http://localhost:3000` for local development.
 - Stellar variables: leave live submission disabled unless you independently control an approved Testnet secure-store identity. AXIOM does not require a wallet or payment provider for ordinary website checks.
 
+### PostgreSQL bootstrap
+
+Use a PostgreSQL administrator connection to create a fresh database and the migration login. The migration role needs `CREATEROLE` because migration `0001` creates the owner and application roles if they do not exist. Replace the local password and keep it outside source control:
+
+```sql
+CREATE DATABASE axiom;
+CREATE ROLE axiom_migrator LOGIN CREATEROLE PASSWORD 'change-this-locally';
+GRANT CONNECT, CREATE ON DATABASE axiom TO axiom_migrator;
+
+\connect axiom
+GRANT USAGE, CREATE ON SCHEMA public TO axiom_migrator;
+```
+
+Set `DATABASE_MIGRATION_URL` to the `axiom_migrator` connection string and run `npm run db:migrate`. Migration `0001` creates `axiom_owner` and `axiom_app`, and later migrations run under `axiom_owner`. Create the restricted runtime login after migrations:
+
+```sql
+CREATE ROLE axiom_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD 'change-this-locally';
+GRANT axiom_app TO axiom_runtime;
+GRANT CONNECT ON DATABASE axiom TO axiom_runtime;
+```
+
+Set `DATABASE_URL` to the `axiom_runtime` connection string. Do not use the migration role in the running web process.
+
 Apply migrations with your own configured migration connection, then start the website:
 
 ```powershell
@@ -32,7 +55,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public landing and design-system routes do not require a database or Auth0 session.
+Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public landing and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the hosted synthetic `/demo` link in the README and run the local verifier/tests; there is no credentials-free local dashboard mode and no approved Auditor credential in the repository.
 
 ## Verification
 
