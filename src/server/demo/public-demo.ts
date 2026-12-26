@@ -8,6 +8,23 @@ import type { WorkspacePrincipal } from "../auth/principal";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DEMO_NAME = "AXIOM Demo Workspace";
 
+type DemoInput = Pick<import("../db/postgres-decision-ledger-repository").DecisionRecord,
+  "id" | "agentName" | "amountMinor" | "currency" | "actionCategory" | "purpose" | "status" |
+  "policyOutcome" | "reasonCodes" | "createdAt" | "evidence" | "events" | "metadata">;
+
+// An explicit allowlist keeps arbitrary metadata and private review notes off the public API.
+export function publicDecisions(rows: readonly DemoInput[]) {
+  if (rows.length > 100 || rows.some((row) => row.metadata.synthetic !== true)) return null;
+  return rows.map(({ id, agentName, amountMinor, currency, actionCategory, purpose, status,
+    policyOutcome, reasonCodes, createdAt, evidence, events }) => ({
+    id, agentName, amountMinor, currency, actionCategory, purpose, status, policyOutcome, reasonCodes, createdAt,
+    evidence: evidence.map(({ kind, referenceKey, label }) => ({ kind, referenceKey, label })),
+    history: events.map(({ type, occurredAt }) => ({ type, occurredAt })),
+  }));
+}
+
+export type PublicDemo = NonNullable<Awaited<ReturnType<typeof readPublicDemo>>>;
+
 /** The public demo principal can only read one explicitly configured synthetic workspace. */
 export async function readPublicDemo() {
   const workspaceId = process.env.AXIOM_PUBLIC_DEMO_WORKSPACE_ID?.trim();
@@ -26,7 +43,8 @@ export async function readPublicDemo() {
     new PostgresDecisionLedgerRepository().getPolicy(principal),
     new PostgresDecisionLedgerRepository().listDecisions(principal),
   ]);
-  if (decisions.length > 100 || decisions.some((decision) => decision.metadata.synthetic !== true)) return null;
+  const visible = publicDecisions(decisions);
+  if (!visible) return null;
 
   const commitments = new PostgresCommitmentRepository();
   const integrity = await commitments.getSecurityIntegritySummary(principal);
@@ -49,11 +67,7 @@ export async function readPublicDemo() {
     workspace: { name: summary.name, synthetic: true },
     agents: agents.map(({ name, description, status }) => ({ name, description, status })),
     policy: policy ? { name: policy.name, version: policy.version, isActive: policy.isActive, criteria: policy.criteria } : null,
-    decisions: decisions.map(({ id, agentName, amountMinor, currency, actionCategory, purpose, metadata, status, policyOutcome, reasonCodes, createdAt, evidence, events }) => ({
-      id, agentName, amountMinor, currency, actionCategory, purpose, metadata, status, policyOutcome, reasonCodes, createdAt,
-      evidence: evidence.map(({ kind, referenceKey, label }) => ({ kind, referenceKey, label })),
-      history: events.map(({ type, reason, occurredAt }) => ({ type, reason, occurredAt })),
-    })),
+    decisions: visible,
     proofs,
     anchors: { confirmed: integrity.confirmedEvidenceCount, pending: integrity.outboxCounts.queued + integrity.outboxCounts.pending + integrity.outboxCounts.submitted,
       expectedContractId: integrity.expectedContractId },

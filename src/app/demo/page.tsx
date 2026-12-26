@@ -3,14 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Demo = {
-  workspace: { name: string; synthetic: boolean };
-  agents: Array<{ name: string; description: string; status: string }>;
-  policy: { name: string; version: number; isActive: boolean; criteria: { maxAmountMinor: string; reviewThresholdMinor: string | null; allowedCurrencies: string[]; allowedCategories: string[] } } | null;
-  decisions: Array<{ id: string; agentName: string; amountMinor: string; currency: string; actionCategory: string; purpose: string; status: string; policyOutcome: string | null; reasonCodes: string[]; evidence: Array<{ kind: string; referenceKey: string; label: string }>; history: Array<{ type: string; reason: string | null; occurredAt: string }> }>;
-  proofs: Array<{ decisionId: string; status: string; commitment: string | null; protocolVersion?: string; outbox: { state: string; transactionId: string | null; contractId: string | null; verifiedAt: string | null } | null }>;
-  anchors: { confirmed: number; pending: number; expectedContractId: string | null };
-};
+import type { PublicDemo as Demo } from "@/server/demo/public-demo";
 
 export default function DemoPage() {
   const [demo, setDemo] = useState<Demo | null>(null);

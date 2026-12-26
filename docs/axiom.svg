@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 208" role="img" aria-labelledby="title">
+  <title id="title">AXIOM</title>
+  <defs>
+    <linearGradient id="metal" x2="1" y2="1">
+      <stop stop-color="#fdfdfb"/><stop offset=".55" stop-color="#d0d8d7"/><stop offset="1" stop-color="#f6f8f6"/>
+    </linearGradient>
+    <pattern id="ticks" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M1 0v6" stroke="#96a5a4"/></pattern>
+  </defs>
+  <rect width="1120" height="208" rx="14" fill="#f7f8f5"/>
+  <path fill="url(#ticks)" d="M50 164h1020v10H50z"/>
+  <g transform="translate(61 51)">
+    <path d="M0 85 48 0l48 85H75L48 36 21 85Z" fill="#1b2529"/>
+    <path d="m36 85 12-22 12 22Z" fill="#00856c"/>
+    <text x="137" y="84" font-family="Arial, sans-serif" font-weight="bold" font-size="86" letter-spacing="17" fill="#1b2529">AXIOM</text>
+  </g>
+  <path d="M605 100h466" stroke="#bac7c4"/>
+  <g transform="translate(900 90)">
+    <path d="M-100 8 0-40 100 8 0 59Z" fill="#1b2529"/>
+    <path d="M-100-3 0-51 100-3 0 48Z" fill="#00856c"/>
+    <path d="M-100-14 0-62 100-14 0 37Z" fill="url(#metal)" stroke="#94a3a2"/>
+    <path d="m-23-14 23-11 23 11L0-2Z" fill="#273236"/>
+  </g>
+</svg>

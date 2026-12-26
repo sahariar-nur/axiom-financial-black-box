@@ -17,7 +17,7 @@ npm ci
 Copy-Item .env.example .env.local
 ```
 
-Set the placeholder values in your local environment only:
+Replace runtime placeholders in .env.local and remove the migration URL entry from that file. Next.js loads this file. The standalone migration command reads the shell environment, so set DATABASE_MIGRATION_URL in the migration shell separately and remove it before starting the web process.
 
 - `DATABASE_URL`: runtime connection string for the restricted application role.
 - `DATABASE_MIGRATION_URL`: migration connection string for the migration role.
@@ -48,10 +48,9 @@ GRANT CONNECT ON DATABASE axiom TO axiom_runtime;
 
 Set `DATABASE_URL` to the `axiom_runtime` connection string. Do not use the migration role in the running web process.
 
-Apply migrations with your own configured migration connection, then start the website:
+With migrations applied and only runtime settings available to Next.js, start the website:
 
 ```powershell
-npm run db:migrate
 npm run dev
 ```
 
@@ -64,7 +63,7 @@ npm test
 npm run lint
 npm run typecheck
 npm run build
-cargo fmt --manifest-path contracts/commitment-anchor/Cargo.toml -- --check
+cargo fmt --all -- --check
 cargo test --workspace --locked
 ```
 
@@ -75,3 +74,5 @@ npm run proof:verify-chain -- C:\path\to\axiom-proof.json
 ```
 
 The bundle contains private salt and snapshot material. Keep it local. AXIOM records decisions and commitments; it does not execute payments.
+
+For integration tests only, run `npm run db:verify-postgres` against a disposable PostgreSQL 18 cluster on loopback. Set `AXIOM_VERIFY_PG_PORT` if it uses a port other than 5432. The verifier prompts for the local postgres password or accepts `AXIOM_VERIFY_PG_PASSWORD` in an isolated test process. It creates temporary databases and roles and can leave cluster-level migration roles behind. Never use a shared cluster.

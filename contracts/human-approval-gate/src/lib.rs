@@ -238,8 +238,16 @@ mod test {
             client.get_request(&id).unwrap().status,
             ApprovalStatus::Submitted
         );
+        assert_eq!(
+            client.try_allow(&id).unwrap_err().unwrap(),
+            ApprovalError::InvalidTransition
+        );
         client.review(&id);
         client.allow(&id);
+        assert_eq!(
+            client.try_reject(&id).unwrap_err().unwrap(),
+            ApprovalError::InvalidTransition
+        );
         let record = client.get_request(&id).unwrap();
         assert_eq!(record.status, ApprovalStatus::Allowed);
         assert_eq!(record.requester, requester);
@@ -253,14 +261,40 @@ mod test {
         let client = HumanApprovalGateClient::new(&env, &id);
         let id = value(&env, 3);
         let commitment = value(&env, 4);
+        assert_eq!(
+            client
+                .try_submit(&value(&env, 0), &commitment)
+                .unwrap_err()
+                .unwrap(),
+            ApprovalError::InvalidRequestId
+        );
+        assert_eq!(
+            client
+                .try_submit(&id, &value(&env, 0))
+                .unwrap_err()
+                .unwrap(),
+            ApprovalError::InvalidCommitment
+        );
         env.mock_all_auths();
         client.submit(&id, &commitment);
         assert_eq!(
             client.try_submit(&id, &commitment).unwrap_err().unwrap(),
             ApprovalError::DuplicateRequest
         );
+        assert_eq!(
+            client.try_allow(&id).unwrap_err().unwrap(),
+            ApprovalError::InvalidTransition
+        );
         client.review(&id);
+        assert_eq!(
+            client.try_review(&id).unwrap_err().unwrap(),
+            ApprovalError::InvalidTransition
+        );
         client.reject(&id);
+        assert_eq!(
+            client.get_request(&id).unwrap().status,
+            ApprovalStatus::Rejected
+        );
         assert_eq!(
             client.try_allow(&id).unwrap_err().unwrap(),
             ApprovalError::InvalidTransition

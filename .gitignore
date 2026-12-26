@@ -68,3 +68,19 @@ docs/STELLAR_WASM_HASH_DISCREPANCY_INVESTIGATION.md
 docs/STELLAR_WASM_HASH_DOCUMENTATION_CORRECTION.md
 docs/TESTING_AND_VERIFICATION.md
 docs/REPOSITORY_CLEANUP_REPORT.md
+
+# Private exports, generated contract snapshots and operator notes
+contracts/*/test_snapshots/
+.idea/
+.vscode/
+*.bundle
+*.zip
+*.bak
+*proof*.json
+artifacts/
+recovery/
+private/
+docs/*REPORT*.md
+docs/*AUDIT*.md
+docs/*MISSION*.md
+docs/*PROGRESS*.md

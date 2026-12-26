@@ -25,8 +25,8 @@ The lockfile also records transitive expressions including 0BSD, BSD-2-Clause, B
 
 ## Rust contract
 
-The first-party contract crate declares Apache-2.0 in `Cargo.toml`. Its `soroban-sdk = 30.1.0` dependency is resolved through `Cargo.lock`; the Cargo registry's license and notice files apply to that dependency and its transitive crates.
+The Rust workspace declares Apache-2.0 in `Cargo.toml`. Its `soroban-sdk = 30.1.0` dependency is resolved through `Cargo.lock`; the Cargo registry's license and notice files apply to that dependency and its transitive crates.
 
 ## First-party project license
 
-This checkout has no Git history or contribution records that establish ownership of every first-party file. No root project license is added by this release gate. Do not describe the complete repository as Apache-2.0 licensed until the owner confirms provenance and approves a root license. This notice does not grant reuse rights to AXIOM source.
+The published history does not establish ownership of all earlier contributions. No root project license is added by this release gate. Do not describe the complete repository as Apache-2.0 licensed until the owner confirms provenance and approves a root license. This notice does not grant reuse rights to AXIOM source.

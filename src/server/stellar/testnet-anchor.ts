@@ -323,6 +323,7 @@ export class StellarTestnetAnchorAdapter implements AnchorSubmissionAdapter {
     if (commitment.protocolVersion !== "axiom-decision-commitment-v1") return { kind: "failed", retryable: false, error: "Commitment protocol is unsupported." };
     if (!commitment.integrityVerified) return { kind: "failed", retryable: false, error: "Commitment integrity verification failed." };
     if (commitment.outbox.expectedContractId && commitment.outbox.expectedContractId !== config.contractId) return { kind: "failed", retryable: false, error: "Configured contract does not match the durable outbox contract." };
+    if (commitment.outbox.network !== STELLAR_TESTNET_NETWORK) return { kind: "failed", retryable: false, error: "Invalid outbox network." };
     await context.persistExpectedContractId(config.contractId);
     const transport = this.transportFactory(config);
     try {
@@ -364,7 +365,7 @@ export class StellarTestnetAnchorAdapter implements AnchorSubmissionAdapter {
       try {
         const response = await transport.rpc.sendTransaction(signed);
         if (typeof response.hash === "string" && response.hash.toLowerCase() !== hash.toLowerCase()) {
-          return { kind: "failed", retryable: false, error: "Stellar RPC returned a transaction hash that does not match the signed envelope." };
+          return { kind: "unknown", externalTransactionId: hash, error: "RPC hash differs from the signed envelope. Reconciliation required." };
         }
         if (response.status === "PENDING" || response.status === "DUPLICATE") return { kind: "pending", externalTransactionId: hash };
         if (response.status === "TRY_AGAIN_LATER") return { kind: "unknown", externalTransactionId: hash, error: "RPC returned TRY_AGAIN_LATER; transaction outcome requires reconciliation." };
@@ -386,6 +387,9 @@ export class StellarTestnetAnchorAdapter implements AnchorSubmissionAdapter {
     if (outbox.expectedContractId && outbox.expectedContractId !== config.contractId) return { kind: "failed", retryable: false, error: "Configured contract does not match the durable outbox contract." };
     try {
       const transport = this.transportFactory(config);
+      if (outbox.network !== STELLAR_TESTNET_NETWORK || (await transport.rpc.getNetwork()).passphrase !== STELLAR_TESTNET_PASSPHRASE) {
+        return { kind: "unknown", externalTransactionId: outbox.externalTransactionId, error: "Network identity does not match Stellar Testnet." };
+      }
       const health = await transport.rpc.getHealth();
       if (health.status !== "healthy" || !Number.isSafeInteger(health.latestLedger) || !Number.isSafeInteger(health.oldestLedger)
         || !Number.isSafeInteger(health.ledgerRetentionWindow) || health.latestLedger < health.oldestLedger
@@ -404,8 +408,8 @@ export class StellarTestnetAnchorAdapter implements AnchorSubmissionAdapter {
         }
         return { kind: "unknown", externalTransactionId: outbox.externalTransactionId, error: "Transaction is not available from the RPC history." };
       }
+      if (transaction.txHash.toLowerCase() !== outbox.externalTransactionId.toLowerCase()) return { kind: "unknown", externalTransactionId: outbox.externalTransactionId, error: "RPC transaction hash does not match the durable outbox job." };
       if (transaction.status === rpc.Api.GetTransactionStatus.FAILED) return { kind: "failed", retryable: false, error: "Stellar Testnet transaction failed." };
-      if (transaction.txHash.toLowerCase() !== outbox.externalTransactionId.toLowerCase()) return { kind: "failed", retryable: false, error: "RPC transaction hash does not match the durable outbox job." };
       const evidence = verifySuccessfulTransaction(transaction, config.contractId, commitment.commitment);
       if (!evidence) return { kind: "failed", retryable: false, error: "Successful transaction did not contain the expected AXIOM contract event." };
       return { kind: "confirmed", externalTransactionId: outbox.externalTransactionId, verifiedContractId: evidence.contractId, verifiedEvent: { ...evidence }, verificationResult: "Stellar Testnet SUCCESS transaction and exact AXIOM anchor event verified." };

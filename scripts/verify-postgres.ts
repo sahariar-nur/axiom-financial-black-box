@@ -7,7 +7,8 @@ import { Client, Pool } from "pg";
 import { applyMigrations } from "../src/server/db/migrate";
 
 const serviceHost = "127.0.0.1";
-const servicePort = 5432;
+const servicePort = Number(process.env.AXIOM_VERIFY_PG_PORT ?? 5432);
+if (!Number.isInteger(servicePort) || servicePort < 1 || servicePort > 65535) throw new Error("Invalid verifier port.");
 const databaseName = `axiom_verify_${randomBytes(5).toString("hex")}`;
 const runtimeRole = `axiom_rt_${randomBytes(5).toString("hex")}`;
 const runtimePassword = randomBytes(32).toString("hex");
@@ -117,7 +118,7 @@ async function checkMigrationRunner(connectionString: string, admin: Client): Pr
 }
 
 async function main(): Promise<void> {
-  const postgresPassword = await promptHidden("Enter the local PostgreSQL postgres account password (hidden; never logged)");
+  const postgresPassword = process.env.AXIOM_VERIFY_PG_PASSWORD ?? await promptHidden("Enter the local PostgreSQL postgres account password (hidden; never logged)");
   if (!postgresPassword) throw new Error("An empty PostgreSQL password is not accepted by this verifier.");
 
   const admin = new Client({ host: serviceHost, port: servicePort, user: "postgres", password: postgresPassword, database: "postgres", connectionTimeoutMillis: 5000 });
@@ -135,7 +136,8 @@ async function main(): Promise<void> {
     databaseCreated = true;
     const migrationUrl = urlFor("postgres", postgresPassword, databaseName);
     await applyMigrations(migrationUrl);
-    recordPass("fresh verifier database created and all current migrations applied");
+    await applyMigrations(migrationUrl);
+    recordPass("fresh verifier database created and all current migrations applied twice");
 
     const adminDbUrl = urlFor("postgres", postgresPassword, databaseName);
     adminDb = new Client({ connectionString: adminDbUrl });

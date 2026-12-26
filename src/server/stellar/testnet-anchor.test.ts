@@ -290,3 +290,34 @@ test("adapter confirms only an exact successful transaction event", async () => 
   const result = await adapter.reconcile({ ...baseCommitment.outbox, externalTransactionId: "cd".repeat(32) }, baseCommitment);
   assert.equal(result.kind, "confirmed");
 });
+
+test("reconciliation retains the durable hash on a foreign network or unrelated failure", async () => {
+  const externalTransactionId = "cd".repeat(32);
+  const job = { ...baseCommitment.outbox, externalTransactionId };
+  let reads = 0;
+  const { transport } = transportFor(async () => undefined, async () => {
+    reads++;
+    return { status: rpc.Api.GetTransactionStatus.FAILED, txHash: "ef".repeat(32) };
+  });
+  const foreign = { ...transport, rpc: { ...transport.rpc, getNetwork: async () => ({ passphrase: Networks.PUBLIC }) } };
+  const wrongNetwork = await adapterFor(foreign).reconcile(job, baseCommitment);
+  assert.equal(wrongNetwork.kind, "unknown");
+  assert.equal(wrongNetwork.externalTransactionId, externalTransactionId);
+  assert.equal(reads, 0);
+  const unrelated = await adapterFor(transport).reconcile(job, baseCommitment);
+  assert.equal(unrelated.kind, "unknown");
+  assert.equal(unrelated.externalTransactionId, externalTransactionId);
+  assert.equal(reads, 1);
+});
+
+test("a conflicting broadcast receipt cannot discard the signed transaction hash", async () => {
+  const { transport } = transportFor(async () => ({ status: "PENDING", hash: "12".repeat(32) }));
+  let stored = "";
+  const result = await adapterFor(transport).submit(baseCommitment, {
+    persistExpectedContractId: async () => undefined,
+    persistTransactionId: async (hash) => { stored = hash; },
+  });
+  assert.equal(result.kind, "unknown");
+  assert.match(stored, /^[0-9a-f]{64}$/);
+  assert.equal(result.externalTransactionId, stored);
+});
