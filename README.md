@@ -7,9 +7,9 @@ AXIOM records what an agent proposed, which policy applied and who authorized th
 
 **[Open Governance overview](https://sahariar-nur.github.io/axiom-financial-black-box/)** · [Deployed revision](https://sahariar-nur.github.io/axiom-financial-black-box/api/version.json) · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
 
-![AXIOM governance overview with a synthetic purchase under human review](docs/governance.png)
+![Local Next.js console with a synthetic purchase requiring human review](docs/governance.png)
 
-*The public demo runs in your browser. You can explore synthetic decisions without signing in, connecting a wallet or supplying an API key.*
+*The screenshot shows the local Next.js build with AI Proposal Studio. The public demo runs in your browser without the Studio. You can explore synthetic decisions without signing in, connecting a wallet or supplying an API key.*
 
 ### A 90-second judge walkthrough
 
@@ -24,7 +24,7 @@ AXIOM records what an agent proposed, which policy applied and who authorized th
 
 A receipt can show what moved. AXIOM preserves the proposal, policy and review behind a decision so an auditor can replay it after the rules change. The Next.js application supports scoped agent credentials, Operator review and private proof export.
 
-The optional [AI Proposal Studio](docs/PUBLIC_SETUP.md#optional-ai-proposal-studio) drafts synthetic proposals for signed-in users. Policy evaluation stays deterministic. A draft creates no Operator decision or Stellar event. Provider tests used mocks. Live inference remains unverified.
+The optional [AI Proposal Studio](docs/PUBLIC_SETUP.md#optional-ai-proposal-studio) drafts synthetic proposals for signed-in users. Policy evaluation stays deterministic. A draft creates no Operator decision or Stellar event. A local production build used Groq to draft three requests. After preview, policy allowed $1,250, required review at $3,800 and denied $6,400. Gemini inference has not been verified.
 
 The [earlier Railway demo](https://axiom-financial-black-box-production.up.railway.app/demo) uses a separate synthetic ledger. Its deployment revision is unverified.
 

@@ -80,7 +80,7 @@ AXIOM_AI_TIMEOUT_MS=15000
 
 For Gemini, replace the provider and model lines with `AXIOM_AI_PROVIDER=gemini` and `GEMINI_MODEL=gemini-3.1-flash-lite`. Supply only `GEMINI_API_KEY`. The example keeps a 100-request daily cap for either provider. [Server limits](../src/server/ai/config.ts) can be lowered to positive integers. They cannot guarantee zero charges. To stop inference, set `AXIOM_AI_DISABLED=true` and restart.
 
-Use only fictional examples such as **Purchase software licenses for $3,800**. The server sends the normalized instruction to the selected provider and checks the returned fields against the [supported inputs](../src/shared/studio.ts). Expect 380000 USD minor units, provider, model and latency. A failed request can consume quota. There is no automatic provider switch. Manual simulation remains available. Tests use mocked provider responses and live inference is unverified.
+Use only fictional examples such as **Purchase software licenses for $3,800**. The server sends the normalized instruction to the selected provider and checks the returned fields against the [supported inputs](../src/shared/studio.ts). Expect 380000 USD minor units, provider, model and latency. A failed request can consume quota. There is no automatic provider switch. Manual simulation remains available. Automated tests use provider doubles. A separate local smoke test used real Groq responses with a disposable database and Auth0 SDK test sessions. Gemini model availability was checked without generating a response.
 
 ## Verification
 
