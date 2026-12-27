@@ -6,9 +6,9 @@
   src:url("./inter-latin.woff2") format("woff2");
 }
 :root {
-  --paper:#f4f5f7; --surface:#fff; --ink:#142622; --muted:#556560; --metal:#a8b2b0;
-  --line:#dce3e0; --subtle:#f6f8f7; --green:#13795b; --forest:#0b6049; --mint:#e5f5ee;
-  --amber:#b88632; --ochre:#805212; --cream:#fcf2da; --red:#ba4148; --rose:#fceced;
+  --paper:#f3f5f4; --surface:#fff; --ink:#102522; --muted:#556560; --metal:#b8c6c6;
+  --line:#dce3e0; --subtle:#f6f8f7; --green:#007f68; --forest:#0b6049; --mint:#e5f5ee;
+  --amber:#c28a32; --ochre:#805212; --cream:#fcf2da; --red:#b53247; --rose:#fceced;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   font:14px/1.52 Inter,system-ui,sans-serif; color:var(--ink); background:var(--paper);
   font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
@@ -39,10 +39,10 @@ textarea{min-height:96px;resize:vertical}
 input[aria-invalid=true]{border-color:var(--red)}
 :focus-visible{outline:3px solid #0d8366;outline-offset:3px}
 h1[tabindex]:focus,main[tabindex]:focus{outline:none}
-.skip{position:fixed;left:12px;top:-120px;z-index:10;background:white;padding:12px}
-.skip:focus{top:10px}
+.skip{position:fixed;left:12px;top:10px;clip-path:inset(50%);z-index:10;background:white;padding:12px}
+.skip:focus{clip-path:none}
 .frame{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100dvh}
-.frame aside{position:sticky;top:0;display:flex;flex-direction:column;height:100dvh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:0 15px 16px}
+.frame aside{position:sticky;top:0;display:flex;flex-direction:column;height:100dvh;overflow:auto;background:linear-gradient(#ffffffed,#e8f4f1eb),url("./optics.svg") center/cover;border-right:1px solid var(--line);padding:0 15px 16px}
 .logo,.wordmark,.topline,.context,.tools,.line,.title,.actions,.button,.primary,.secondary,.jump,.flag{display:flex;align-items:center;gap:10px}
 .logo{padding:0 13px;min-height:72px;text-decoration:none;color:var(--ink)}
 .wordmark{font-size:20px;letter-spacing:.15em;font-weight:760}
@@ -50,7 +50,7 @@ h1[tabindex]:focus,main[tabindex]:focus{outline:none}
 .group{margin:29px 13px 11px}
 .frame nav a,.rail-end>a{display:flex;align-items:center;gap:12px;margin:3px 0;padding:11px 13px;color:var(--muted);font-weight:520;text-decoration:none;border-radius:7px;font-size:13.5px}
 .frame nav a:hover,.rail-end>a:hover{background:var(--subtle);color:var(--ink)}
-.frame nav a[aria-current]{background:var(--mint);color:var(--forest);font-weight:640}
+.frame nav a[aria-current]{background:#f9fffe;color:var(--forest);box-shadow:0 2px 9px #0e423519;font-weight:640}
 .rail-end{margin-top:auto;padding-top:32px}
 .rail-note{margin:0 10px 10px;padding:17px 0;border-block:1px solid var(--line);font-size:13px;font-weight:590}
 .rail-note svg{margin-right:7px}
@@ -66,8 +66,8 @@ h1[tabindex]:focus,main[tabindex]:focus{outline:none}
 .surface main{max-width:1360px;margin:auto;padding:clamp(22px,2.3vw,38px) clamp(20px,3vw,48px)}
 .title,.workspace-title-row{margin-bottom:24px}
 .title p{max-width:72ch}
-.panel,.management-card,.management-state{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 3px #122a2103}
-.button,.primary,.secondary{display:inline-flex;text-decoration:none;justify-content:center;padding:10px 15px;min-height:41px;border-radius:7px;font-size:13px;font-weight:590;line-height:1.4;text-align:center}
+.panel,.management-card,.management-state{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 2px 3px #122a2103}
+.button,.primary,.secondary{display:inline-flex;text-decoration:none;justify-content:center;padding:10px 15px;min-height:41px;border-radius:22px;font-size:13px;font-weight:590;line-height:1.4;text-align:center}
 .button,.secondary{border:1px solid var(--line);color:var(--ink);background:var(--surface)}
 .secondary:hover,.button:hover{border-color:var(--metal);background:var(--subtle)}
 .button--primary,.primary{border:1px solid transparent;background:var(--ink);color:white}

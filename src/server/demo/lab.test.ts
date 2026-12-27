@@ -82,3 +82,13 @@ test("fingerprint marks exactly the changed bytes, including offsets zero and 31
   assert.throws(() => compareBytes(reference, "0".repeat(63)));
   assert.throws(() => compareBytes("zz".repeat(32), edit));
 });
+
+test("the console dial shares the slider domain across presets and both exact boundaries", () => {
+  for (const amount of ["0.01", "1250", "3000", "3800", "5000", "5000.01", "6400", "10000"]) {
+    const result = runLab(amount, "USD", "purchase")!;
+    const dial = thresholdScale(result, 1000000);
+    assert.equal(dial.review, 30);
+    assert.equal(dial.limit, 50);
+    assert.equal(dial.point, Number(result.request.amountMinor) / 10000);
+  }
+});

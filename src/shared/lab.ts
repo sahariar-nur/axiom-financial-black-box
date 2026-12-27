@@ -51,9 +51,9 @@ export async function inspectEvidence(purpose: string) {
 }
 
 /** The public form caps input at 10,000. Convert only these bounded values for rendering. */
-export function thresholdScale(result: NonNullable<ReturnType<typeof runLab>>) {
+export function thresholdScale(result: NonNullable<ReturnType<typeof runLab>>, fixedCeilingMinor?: number) {
   const { requestedAmountMinor, reviewThresholdMinor, maximumAmountMinor } = result.limitComparisons;
-  const ceiling = Math.max(Number(maximumAmountMinor) * 1.5, Number(requestedAmountMinor));
+  const ceiling = Math.max(Number(maximumAmountMinor) * 1.5, Number(requestedAmountMinor), fixedCeilingMinor ?? 0);
   const position = (minor: unknown) => Number(minor) * 100 / ceiling;
   return { point: position(requestedAmountMinor), review: position(reviewThresholdMinor), limit: position(maximumAmountMinor) };
 }

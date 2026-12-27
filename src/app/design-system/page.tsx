@@ -16,6 +16,10 @@ export default function DesignSystemPage(){
         <p>Inter · Tabular numerals · 3,800.00 USD</p><code>QUOTE-042 · 8 / 12 / 16 / 24 px</code>
         <div className="management-actions"><Link className="primary" href="/">Overview</Link><Link className="secondary" href="/demo">Open lab</Link><button className="secondary" disabled>Unavailable</button></div>
       </section>
+      <section className="management-card"><h2>Example request states</h2>
+        <p>Loading decisions…</p><p>No proposals in this workspace.</p>
+        <p className="bad">Request failed. Check the amount.</p><p className="good">Policy evaluation complete.</p>
+      </section>
       <section className="management-card"><h2>Controls and states</h2>
         <div className="management-actions"><span className="flag good">Allowed</span><span className="flag review">Review required</span><span className="flag bad">Denied</span></div>
         <div className="management-form"><label>Workspace name<input autoComplete="off" placeholder="Example workspace"/></label>

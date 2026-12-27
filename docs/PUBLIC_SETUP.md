@@ -1,6 +1,6 @@
 # Public setup
 
-The public [Decision Lab](https://sahariar-nur.github.io/axiom-financial-black-box/) also runs locally at `/demo` without credentials. Its optional read-only ledger requires two IDs for a seeded synthetic workspace. The protected Next.js workspace requires PostgreSQL and an Auth0 Regular Web Application you control. The repository includes no credentials or shared database.
+The public [Decision Lab](https://sahariar-nur.github.io/axiom-financial-black-box/) also runs locally at `/demo` without credentials. Only the Next.js version can read an optional synthetic ledger. This requires two IDs for a seeded synthetic workspace. The protected Next.js workspace requires PostgreSQL and an Auth0 Regular Web Application you control. The repository includes no credentials or shared database.
 
 ## Prerequisites
 
@@ -56,6 +56,32 @@ npm run dev
 
 Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public overview and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the Decision Lab and run the local verifier and tests. There is no anonymous dashboard mode or shared Auditor credential.
 
+## Optional AI Proposal Studio
+
+Skip this section for the public walkthrough, manual simulations and automated tests. Studio requires the Next.js server, migrations through 0016, an Auth0 session mapped to an enabled local user and a browser origin matching `APP_BASE_URL`.
+
+1. Confirm in your provider console that the selected account and model are free with billing disabled. If you cannot confirm this, leave Studio off. AXIOM cannot determine billing status from a key.
+2. Inject **one** key through a server-only secret store. Never use a `NEXT_PUBLIC_` variable or put a key in a browser, command, screenshot or commit.
+3. Set the following server values for Groq and restart Next.js. The example assumes you supplied `GROQ_API_KEY` separately.
+
+```dotenv
+AXIOM_AI_ENABLED=true
+AXIOM_AI_FREE_TIER_CONFIRMED=true
+AXIOM_AI_DISABLED=false
+AXIOM_AI_PROVIDER=groq
+GROQ_MODEL=openai/gpt-oss-20b
+AXIOM_AI_CLIENT_PER_MINUTE=5
+AXIOM_AI_USER_PER_DAY=20
+AXIOM_AI_GLOBAL_PER_DAY=100
+AXIOM_AI_MAX_INPUT_CHARS=1000
+AXIOM_AI_MAX_OUTPUT_TOKENS=512
+AXIOM_AI_TIMEOUT_MS=15000
+```
+
+For Gemini, replace the provider and model lines with `AXIOM_AI_PROVIDER=gemini` and `GEMINI_MODEL=gemini-3.1-flash-lite`. Supply only `GEMINI_API_KEY`. The example keeps a 100-request daily cap for either provider. [Server limits](../src/server/ai/config.ts) can be lowered to positive integers. They cannot guarantee zero charges. To stop inference, set `AXIOM_AI_DISABLED=true` and restart.
+
+Use only fictional examples such as **Purchase software licenses for $3,800**. The server sends the normalized instruction to the selected provider and checks the returned fields against the [supported inputs](../src/shared/studio.ts). Expect 380000 USD minor units, provider, model and latency. A failed request can consume quota. There is no automatic provider switch. Manual simulation remains available. Tests use mocked provider responses and live inference is unverified.
+
 ## Verification
 
 ```powershell
@@ -73,7 +99,7 @@ The confirmed Stellar Testnet transaction can be checked read-only using the lin
 npm run proof:verify-chain -- C:\path\to\axiom-proof.json
 ```
 
-The bundle contains private salt and snapshot material. Keep it local. AXIOM records decisions and commitments; it does not execute payments.
+The bundle contains private salt and snapshot material. Keep it local. AXIOM records decisions and commitments without executing payments.
 
 For integration tests only, run `npm run db:verify-postgres` against a disposable PostgreSQL 18 cluster on loopback. Set `AXIOM_VERIFY_PG_PORT` if it uses a port other than 5432. The verifier prompts for the local postgres password or accepts `AXIOM_VERIFY_PG_PASSWORD` in an isolated test process. It creates temporary databases and roles and can leave cluster-level migration roles behind. Never use a shared cluster.
 

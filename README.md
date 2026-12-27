@@ -9,20 +9,24 @@ AXIOM records what an agent proposed, which policy applied and who authorized th
 
 ![AXIOM governance overview with a synthetic purchase under human review](docs/governance.png)
 
-*Next.js workspace preview · Synthetic proposal · The public site runs the same dashboard without the protected server.*
+*The public demo runs in your browser. You can explore synthetic decisions without signing in, connecting a wallet or supplying an API key.*
 
-### Why keep a decision record?
+### A 90-second judge walkthrough
 
-A transfer receipt can show what moved. It rarely captures the proposal, the policy in force or the review that preceded it. AXIOM keeps those decisions inspectable even when policy changes.
+| Time | Try it | What to look for |
+| --- | --- | --- |
+| 0–25s | Choose a purchase preset in **Overview**. Drag the slider or enter 3000, then 5001 in the USD field. | The policy dial moves from human review to denial. |
+| 25–45s | Select **Trace decision**. | **Decision Autopsy** explains your simulation alongside a separate recorded PostgreSQL test run. |
+| 45–65s | In **Break the Proof**, change *café* to *cafe*, then restore it. | The commitment changes and returns to its original value. This public test vector is unanchored. |
+| 65–90s | Open **Stellar Inspector** and compare the historical event with the digest below. | The anchor and approval flows come from separate Testnet transactions. Your edits stay local. |
 
-The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The interactive lab runs entirely in the browser. The [original Railway demo](https://axiom-financial-black-box-production.up.railway.app/demo) serves an earlier synthetic ledger with an unverified deployment revision. Neither demo uses the historical anchor below for its proposals.
+### What the protected workspace adds
 
-### Inspect a decision
+A receipt can show what moved. AXIOM preserves the proposal, policy and review behind a decision so an auditor can replay it after the rules change. The Next.js application supports scoped agent credentials, Operator review and private proof export.
 
-1. Switch scenarios in **Overview**, then open **Decision Lab**. Set the purchase to 3,000 USD for human review or 5,001 USD for denial.
-2. Open **Decision Autopsy** to compare a simulation with a recorded PostgreSQL test run.
-3. In **Break the Proof**, remove the accent from *café*. Compare the 32 digest bytes, then restore the original.
-4. Open **Stellar Inspector** to check the historical anchor and the separate approval flows.
+The optional [AI Proposal Studio](docs/PUBLIC_SETUP.md#optional-ai-proposal-studio) drafts synthetic proposals for signed-in users. Policy evaluation stays deterministic. A draft creates no Operator decision or Stellar event. Provider tests used mocks. Live inference remains unverified.
+
+The [earlier Railway demo](https://axiom-financial-black-box-production.up.railway.app/demo) uses a separate synthetic ledger. Its deployment revision is unverified.
 
 [Run a scoped agent proposal locally](docs/PUBLIC_SETUP.md#run-the-agent-example) · [Inspect the public test vector](src/shared/public-vector.ts)
 
@@ -68,15 +72,19 @@ npm run dev
 
 Open [the local lab](http://localhost:3000/demo). The read-only check needs Testnet RPC history. It checks the event only. Private decision verification requires an export. For PostgreSQL, Auth0 and workspace membership, follow [public setup](docs/PUBLIC_SETUP.md).
 
-### Run the checks
+### Verify the application in one command
+
+From the repository root in Bash or PowerShell 7, run the following without provider credentials.
+
+```sh
+npm ci && npm test && npm run lint && npm run typecheck && npm run build
+```
+
+### Additional checks
 
 Contract builds require Rust stable and Stellar CLI 30.1.0.
 
 ```sh
-npm test
-npm run lint
-npm run typecheck
-npm run build
 npm audit
 cargo fmt --all -- --check
 cargo test --workspace --locked
@@ -86,7 +94,7 @@ stellar contract build --locked
 
 ### Trust boundaries
 
-- AXIOM does not run an AI model, hold funds or execute payments. An event proves inclusion of a commitment. It cannot establish the truth of the inputs.
+- AXIOM never holds funds or executes payments. An event proves inclusion of a commitment. It cannot establish the truth of the inputs.
 - Keep proof bundles private. They contain the salt and decision snapshot.
 - Hosted signing and scheduled processing are unconfigured. The [human approval gate](docs/STELLAR.md) is a separate Soroban demonstration. Application decisions use PostgreSQL.
 - This hackathon build has no production security sign-off.

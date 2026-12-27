@@ -1,5 +1,5 @@
-import { DecisionLab } from "@/components/decision-lab";
+import { ConnectedLab } from "@/components/proposal-studio";
 
 export default function Home() {
-  return <DecisionLab />;
+  return <ConnectedLab />;
 }

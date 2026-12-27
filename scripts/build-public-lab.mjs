@@ -16,11 +16,11 @@ const result = await build({
       createRoot(document.querySelector("#root")).render(<DecisionLab revision="${revision}" />);`,
     resolveDir: process.cwd(), loader: "tsx",
   },
-  loader: { ".woff2": "file" }, bundle: true, platform: "browser", jsx: "automatic", minify: true,
+  loader: { ".woff2": "file", ".svg": "file" }, bundle: true, platform: "browser", jsx: "automatic", minify: true,
   outfile: "out/lab.js", metafile: true, write: false,
 });
 for (const file of Object.keys(result.metafile.inputs)) {
-  if (!/^(?:node_modules\/(?:react|react-dom|scheduler)\/|src\/(?:shared\/|components\/(?:decision-lab\.(?:tsx|css)|frame\.tsx|foundation\.css|ledger-block\.tsx|inter-latin\.woff2)$)|<stdin>)/.test(file)) {
+  if (!/^(?:node_modules\/(?:react|react-dom|scheduler)\/|src\/(?:shared\/|components\/(?:decision-lab\.(?:tsx|css)|frame\.tsx|foundation\.css|ledger-block\.tsx|optics\.svg|inter-latin\.woff2)$)|<stdin>)/.test(file)) {
     throw new Error("Unexpected lab dependency: " + file);
   }
 }

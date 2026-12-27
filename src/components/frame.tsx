@@ -30,14 +30,15 @@ export function Wordmark() {
 export function Frame({ children, navigation, context, tools, footer, home="#overview" }: {
   children: ReactNode; navigation: ReactNode; context: ReactNode; tools: ReactNode; footer: ReactNode; home?: string;
 }) {
-  return <div className="frame">
+  return <div className={home==="#overview"?"frame optical":"frame"}>
     <a className="skip" href="#content">Skip to content</a>
     <aside><a className="logo" href={home} aria-label="AXIOM home"><Wordmark/></a>
-      {navigation}<div className="rail-end">{footer}</div>
+      {navigation}{home==="#overview"?<div className="context">{context}</div>:<div className="rail-end">{footer}</div>}
     </aside>
     <div className="surface">
-      <header className="topline"><div className="context">{context}</div>{tools}</header>
+      {home==="#overview"?null:<header className="topline"><div className="context">{context}</div>{tools}</header>}
       <main id="content" tabIndex={-1}>{children}</main>
+      {home==="#overview"&&<div className="links">{tools}{footer}</div>}
     </div>
   </div>;
 }

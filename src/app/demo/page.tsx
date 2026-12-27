@@ -1,5 +1,5 @@
-import { DecisionLab } from "@/components/decision-lab";
+import { ConnectedLab } from "@/components/proposal-studio";
 
 export default function DemoPage() {
-  return <DecisionLab initial="lab" />;
+  return <ConnectedLab initial="lab" />;
 }
