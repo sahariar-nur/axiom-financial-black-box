@@ -1,3 +1,14 @@
+import { verifyProofBundle } from "../src/server/crypto/independent-proof-verifier";
+import { agentRequest } from "./agent-example";
+import { policy } from "../src/shared/lab";
+import { createApiHandlers } from "../src/server/api/handlers";
+import { getPool } from "../src/server/db/pool";
+import { PostgresDecisionLedgerRepository } from "../src/server/db/postgres-decision-ledger-repository";
+import { PostgresIdentityRepository } from "../src/server/db/postgres-identity-repository";
+import { PostgresWorkspaceRepository } from "../src/server/db/postgres-workspace-repository";
+import { PostgresAgentCredentialRepository } from "../src/server/db/postgres-agent-credential-repository";
+import { PostgresCommitmentRepository } from "../src/server/db/postgres-commitment-repository";
+import { PostgresRateLimiter } from "../src/server/db/postgres-rate-limiter";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { appendFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -438,6 +449,73 @@ async function main(): Promise<void> {
     await checkMigrationRunner(adminDbUrl, adminDb);
     await Promise.all([applyMigrations(adminDbUrl), applyMigrations(adminDbUrl)]);
     recordPass("concurrent migration runners serialize and remain idempotent");
+    // Exercise real repositories and role checks with in-memory synthetic identities.
+    // The verifier never accepts Auth0 sessions or creates an HTTP listener.
+    await adminDb.query("INSERT INTO axiom.memberships (workspace_id,user_id,role) VALUES ($1,$2,'operator'), ($1,$3,'auditor')", [workspaceA, userB, userC]);
+    process.env.DATABASE_URL = runtimeUrl;
+    const origin = "http://127.0.0.1:3000";
+    const ledger = new PostgresDecisionLedgerRepository();
+    const credentials = new PostgresAgentCredentialRepository();
+    const commitments = new PostgresCommitmentRepository();
+    const identity = (userId: string) => ({ userId, issuer: "https://issuer.example.test/", subject: userId === userA ? "subject-a" : userId === userB ? "subject-b" : "subject-c" });
+    const adminPrincipal = { ...identity(userA), workspaceId: workspaceA, role: "admin" as const };
+    const handlers = (userId: string) => createApiHandlers({
+      appOrigin: origin, identityVerifier: { verify: async () => identity(userId) },
+      memberships: new PostgresIdentityRepository(), workspaceRepository: new PostgresWorkspaceRepository(),
+      decisionLedgerRepository: ledger, agentCredentialRepository: credentials, agentSubmissionRepository: ledger,
+      commitmentRepository: commitments, rateLimiter: new PostgresRateLimiter(),
+      anchorWorker: { processNext: async () => { throw new Error("Signing forbidden in verifier"); },
+        reconcileNext: async () => { throw new Error("RPC forbidden in verifier"); } },
+    });
+    try {
+      const operator = handlers(userB);
+      const auditor = handlers(userC);
+      await ledger.savePolicy(adminPrincipal, policy);
+      for (const [userId, role] of [[userB, "operator"], [userC, "auditor"]] as const) {
+        const simulated = await ledger.simulatePolicy({ ...identity(userId), workspaceId: workspaceA, role },
+          { agentId: agentA, currency: "USD", amountMinor: "300000", actionCategory: "purchase" });
+        assert.equal(simulated?.outcome, "human_review_required", role + " can simulate the active policy");
+      }
+      const { credential, oneTimeToken } = await credentials.issue(adminPrincipal, agentA, "Synthetic test", new Date(Date.now() + 3600000));
+      const key = randomUUID();
+      const send = () => operator.createAgentDecision(agentRequest(oneTimeToken, key));
+      const submissions = await Promise.all([send(), send()]);
+      assert.deepEqual(submissions.map(r => r.status).sort(), [200, 201]);
+      const [one, two] = await Promise.all(submissions.map(r => r.json()));
+      const id = one.decision.id;
+      assert.equal(id, two.decision.id);
+      assert.equal(one.decision.submissionSource, "agent");
+      recordPass("scoped agent submission and concurrent replay create a single decision");
+      const action = () => new Request(origin, { method: "POST", headers: { origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ decision: "approve", reason: "Synthetic test only" }) });
+      assert.equal((await auditor.evaluateDecision(action(), workspaceA, id)).status, 403);
+      const evaluated = await operator.evaluateDecision(action(), workspaceA, id);
+      assert.equal(evaluated.status, 200, "operator evaluation");
+      assert.equal((await evaluated.json()).decision.status, "human_review_required");
+      assert.equal((await auditor.authorizeDecision(action(), workspaceA, id)).status, 403);
+      assert.equal((await handlers(userA).authorizeDecision(action(), workspaceA, id)).status, 403);
+      assert.equal((await operator.authorizeDecision(action(), workspaceA, id)).status, 200);
+      assert.equal((await operator.authorizeDecision(action(), workspaceA, id)).status, 409);
+      const inspected = await auditor.getDecision(new Request(origin), workspaceA, id);
+      assert.equal(inspected.status, 200);
+      const recorded = (await inspected.json()).decision;
+      assert.equal(recorded.status, "authorized");
+      assert.equal(recorded.policyVersion, 1);
+      const commitKey = randomUUID();
+      const saved = await commitments.create(adminPrincipal, id, commitKey);
+      assert.ok(saved?.commitment.integrityVerified);
+      assert.equal(saved.commitment.outbox.state, "queued");
+      assert.equal((await commitments.create(adminPrincipal, id, commitKey))?.replayed, true);
+      const bundle = await commitments.getPrivateProofBundle(adminPrincipal, saved.commitment.id);
+      assert.equal(verifyProofBundle(bundle).status, "verified");
+      recordPass("synthetic decision snapshot verifies independently and commitment replay leaves one queued job");
+      recordPass("Operator evaluates and authorizes once, Auditor reads but cannot approve");
+      await credentials.revoke(adminPrincipal, agentA, credential.id);
+      assert.equal((await send()).status, 401);
+      recordPass("revoked agent cannot replay a previous request");
+    } finally {
+      await getPool().end();
+    }
     recordPass("completed real PostgreSQL verification matrix");
   } finally {
     if (pool) await pool.end().catch(() => verificationLog.push("FAIL runtime connection pool cleanup"));

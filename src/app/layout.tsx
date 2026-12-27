@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s — AXIOM",
   },
   description:
-    "A planned web platform for recording AI agent financial decisions, policy context, authorization, and verifiable evidence.",
+    "A governance platform for recording AI agent financial decisions, policy context, authorization, and verifiable evidence.",
   applicationName: "AXIOM",
 };
 

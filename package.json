@@ -13,9 +13,10 @@
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --import tsx --test src/server/**/*.test.ts",
     "db:migrate": "tsx src/server/db/migrate.ts",
-    "db:verify-postgres": "tsx scripts/verify-postgres.ts",
+    "db:verify-postgres": "node --conditions=react-server --import tsx scripts/verify-postgres.ts",
     "proof:verify": "tsx scripts/verify-proof-bundle.ts",
-    "proof:verify-chain": "node --conditions=react-server --import tsx scripts/verify-chain-proof.ts"
+    "proof:verify-chain": "node --conditions=react-server --import tsx scripts/verify-chain-proof.ts",
+    "agent:propose": "node --conditions=react-server --import tsx scripts/agent-example.ts"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^4.35.0",
@@ -33,6 +34,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "tsx": "4.23.16",
     "typescript": "5.9.3",

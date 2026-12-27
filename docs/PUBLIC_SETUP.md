@@ -76,3 +76,30 @@ npm run proof:verify-chain -- C:\path\to\axiom-proof.json
 The bundle contains private salt and snapshot material. Keep it local. AXIOM records decisions and commitments; it does not execute payments.
 
 For integration tests only, run `npm run db:verify-postgres` against a disposable PostgreSQL 18 cluster on loopback. Set `AXIOM_VERIFY_PG_PORT` if it uses a port other than 5432. The verifier prompts for the local postgres password or accepts `AXIOM_VERIFY_PG_PASSWORD` in an isolated test process. It creates temporary databases and roles and can leave cluster-level migration roles behind. Never use a shared cluster.
+
+## Run the agent example
+
+Use a disposable, synthetic workspace. The example sends a real proposal through the scoped bearer API. It cannot approve a decision or sign a transaction.
+
+1. Complete the protected setup above. As Admin, create an active agent and issue an expiring credential. Supply its one-time value through a process-only secret manager or a hidden prompt. Never paste it into a command, source file, browser or chat.
+2. For the lab scenario, allow USD purchases up to 500000 minor units with review starting at 300000. Use a separate Operator and Auditor membership to inspect the result.
+3. With the local server running, run the following in PowerShell 7. The client uses loopback and rejects redirects. Set `AXIOM_LOCAL_PORT` if needed.
+
+```powershell
+$key = [guid]::NewGuid().ToString()
+$env:AXIOM_AGENT_TOKEN = Read-Host "Scoped local agent credential" -MaskInput
+try {
+  npm run agent:propose -- $key
+  npm run agent:propose -- $key
+} finally {
+  Remove-Item Env:AXIOM_AGENT_TOKEN
+}
+```
+
+The second submission should replay the first decision ID within the 24-hour idempotency window. In the dashboard, evaluate the 380000 minor-unit purchase as Operator. Only an Operator can authorize the review. Inspect it as Auditor and revoke the temporary credential as Admin. No AI provider is involved.
+
+For a self-contained test without an Auth0 session, `npm run db:verify-postgres` uses ephemeral identities with the real handler, credential hashing, role lookup, policy engine, RLS, ledger, commitment repository and independent verifier. This tests the authorization path downstream of session validation.
+
+## Public Decision Lab
+
+Open `/demo` locally without configuring credentials. The four interactive panels run in the browser. The Next.js page can also read the configured synthetic ledger. To package only the public component, use `node scripts/build-public-lab.mjs` from a clean checkout and serve `out/` on localhost or HTTPS for Web Crypto. GitHub Pages hosts only that static artifact with its Git revision. No protected API, session, database or signer is deployed there.

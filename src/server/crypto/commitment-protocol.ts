@@ -1,11 +1,8 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const COMMITMENT_PROTOCOL_VERSION = "axiom-decision-commitment-v1" as const;
-export const COMMITMENT_CANONICALIZATION = "RFC8785-JCS" as const;
-export const COMMITMENT_HASH_ALGORITHM = "SHA-256" as const;
-export const COMMITMENT_DOMAIN_SEPARATOR = "AXIOM:DECISION-COMMITMENT:v1" as const;
-export const COMMITMENT_SALT_BYTES = 32;
+import { canonicalizeJcs, commitmentBytes, COMMITMENT_PROTOCOL_VERSION, COMMITMENT_CANONICALIZATION, COMMITMENT_HASH_ALGORITHM, COMMITMENT_DOMAIN_SEPARATOR, COMMITMENT_SALT_BYTES } from "../../shared/commitment";
+export { canonicalizeJcs, COMMITMENT_PROTOCOL_VERSION, COMMITMENT_CANONICALIZATION, COMMITMENT_HASH_ALGORITHM, COMMITMENT_DOMAIN_SEPARATOR, COMMITMENT_SALT_BYTES };
 const HEX_64 = /^[0-9a-f]{64}$/;
 
 export interface DecisionCommitmentSnapshot {
@@ -73,40 +70,8 @@ export interface CommitmentMaterial {
   readonly commitment: string;
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/** RFC 8785 JCS for JSON values. Objects are sorted by UTF-16 code units as required by JCS. */
-export function canonicalizeJcs(value: unknown): string {
-  if (value === null) return "null";
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "boolean") return value ? "true" : "false";
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) throw new Error("Unsupported non-finite JSON number.");
-    const encoded = JSON.stringify(value);
-    if (encoded === undefined) throw new Error("Unsupported JSON number.");
-    return encoded;
-  }
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalizeJcs(item)).join(",")}]`;
-  }
-  if (isPlainObject(value)) {
-    const keys = Object.keys(value).sort();
-    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalizeJcs(value[key])}`).join(",")}}`;
-  }
-  throw new Error("Unsupported value in canonical commitment record.");
-}
-
 function commitmentDigest(canonicalBytes: Buffer, salt: Buffer): string {
-  return createHash("sha256")
-    .update(COMMITMENT_DOMAIN_SEPARATOR, "utf8")
-    .update("\0", "utf8")
-    .update(salt)
-    .update(canonicalBytes)
-    .digest("hex");
+  return createHash("sha256").update(commitmentBytes(canonicalBytes, salt)).digest("hex");
 }
 
 export function createCommitmentMaterial(snapshot: DecisionCommitmentSnapshot): CommitmentMaterial {

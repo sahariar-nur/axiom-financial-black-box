@@ -54,7 +54,7 @@ export default function HomePage() {
             <h1>Make every agent decision <span>accountable.</span></h1>
             <p className="hero-description">AXIOM records AI-agent financial requests with the policy context, human authorization, and integrity evidence behind each decision. A record of authorization is not a payment.</p>
             <div className="hero-actions">
-              <ButtonLink href="/demo" variant="outline">Open public demo <Icon name="arrow" size={17} /></ButtonLink>
+              <ButtonLink href="/demo" variant="outline">Try the Decision Lab <Icon name="arrow" size={17} /></ButtonLink>
               <ButtonLink href="/dashboard">Explore the workspace <Icon name="arrow" size={17} /></ButtonLink>
               <a className="text-link" href="#approach">How it works <span aria-hidden="true">↓</span></a>
             </div>
@@ -64,7 +64,7 @@ export default function HomePage() {
         </section>
 
         <section className="preview-section section-wrap" aria-labelledby="preview-title" data-reveal>
-          <div className="preview-intro"><p className="eyebrow">A CLEARER VIEW OF AI FINANCE</p><h2 id="preview-title">From request to record.</h2><p>The protected website contains the full workflow. A separate <Link className="text-link" href="/demo">public synthetic demo</Link> shows the read-only ledger with clearly labeled demonstration records.</p></div>
+          <div className="preview-intro"><p className="eyebrow">A CLEARER VIEW OF AI FINANCE</p><h2 id="preview-title">From request to record.</h2><p>The protected website contains the full workflow. The <Link className="text-link" href="/demo">Decision Lab</Link> lets you test a policy and change a synthetic record to see what breaks.</p></div>
           <PreviewLedger />
         </section>
 
@@ -87,7 +87,7 @@ export default function HomePage() {
             <p className="eyebrow">AXIOM · IN DEVELOPMENT</p>
             <h2 id="closing-title">Clarity belongs<br />in every decision.</h2>
             <p>Explore the browser-based product foundation and its design system.</p>
-            <div className="closing-actions"><ButtonLink href="/demo" variant="outline">Open public demo <Icon name="arrow" size={17} /></ButtonLink><ButtonLink href="/dashboard">Explore the workspace <Icon name="arrow" size={17} /></ButtonLink><Link className="text-link" href="/design-system">View design system <span aria-hidden="true">→</span></Link></div>
+            <div className="closing-actions"><ButtonLink href="/demo" variant="outline">Try the Decision Lab <Icon name="arrow" size={17} /></ButtonLink><ButtonLink href="/dashboard">Explore the workspace <Icon name="arrow" size={17} /></ButtonLink><Link className="text-link" href="/design-system">View design system <span aria-hidden="true">→</span></Link></div>
             <span className="closing-note">PUBLIC SYNTHETIC DEMO · PROTECTED WORKSPACE USES AUTH0</span>
           </GlassPanel>
         </section>

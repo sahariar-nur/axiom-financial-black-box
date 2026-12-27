@@ -16,3 +16,20 @@ test("revision reports only full Git object IDs and never caches an unknown depl
     assert.deepEqual(await response.json(), { revision: sha?.length === 40 || sha?.length === 64 ? sha : null });
   }
 });
+
+test("version accepts Vercel and Render Git metadata and rejects malformed IDs", async (t) => {
+  const keys = ["RAILWAY_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_SHA", "RENDER_GIT_COMMIT"];
+  const saved = keys.map(key => process.env[key]);
+  t.after(() => keys.forEach((key, i) => {
+    if (saved[i] === undefined) delete process.env[key];
+    else process.env[key] = saved[i];
+  }));
+  for (const key of keys) delete process.env[key];
+  for (const key of keys) {
+    process.env[key] = "f".repeat(64);
+    assert.deepEqual(await GET().json(), { revision: "f".repeat(64) });
+    process.env[key] = "not-a-revision";
+    assert.deepEqual(await GET().json(), { revision: null });
+    delete process.env[key];
+  }
+});

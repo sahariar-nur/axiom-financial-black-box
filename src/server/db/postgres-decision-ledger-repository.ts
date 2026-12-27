@@ -4,17 +4,12 @@ import type { WorkspacePrincipal } from "../auth/principal";
 import { WorkspaceConflictError, withAgentCredentialTransaction, withWorkspaceTransaction } from "./workspace-transaction";
 import { PostgresRateLimiter, RateLimitExceededError } from "./postgres-rate-limiter";
 
-export const ACTION_CATEGORIES = ["transfer", "purchase", "investment", "withdrawal", "other"] as const;
-export type ActionCategory = (typeof ACTION_CATEGORIES)[number];
-export type PolicyOutcome = "policy_allowed" | "policy_denied" | "human_review_required";
-export type DecisionStatus = "submitted" | PolicyOutcome | "authorized" | "human_rejected";
+import { type ActionCategory, type PolicyOutcome, type PolicyCriteria, type SpendingPolicy, type PolicySimulationInput, type PolicySimulationResult, evaluatePolicy, simulateCurrentPolicy, POLICY_EVALUATOR_VERSION, MINOR_UNITS, validHistoricalCriteria } from "../../shared/policy";
+export { ACTION_CATEGORIES, type ActionCategory, type PolicyOutcome, type PolicyCriteria, type SpendingPolicy, type PolicySimulationInput, type PolicySimulationResult, evaluatePolicy, simulateCurrentPolicy, POLICY_EVALUATOR_VERSION, type PolicySimulationStatus } from "../../shared/policy";
 
-export interface PolicyCriteria {
-  readonly maxAmountMinor: string;
-  readonly reviewThresholdMinor: string | null;
-  readonly allowedCurrencies: readonly string[];
-  readonly allowedCategories: readonly ActionCategory[];
-}
+const HISTORICAL_EVALUATOR_VERSION = POLICY_EVALUATOR_VERSION;
+
+export type DecisionStatus = "submitted" | PolicyOutcome | "authorized" | "human_rejected";
 
 export interface PolicyInput { readonly name: string; readonly criteria: PolicyCriteria }
 export interface EvidenceReference {
@@ -32,17 +27,6 @@ export interface CreateDecisionInput {
   readonly metadata: Readonly<Record<string, string | number | boolean>>;
   readonly evidence: readonly EvidenceReference[];
   readonly idempotencyKey: string;
-}
-
-export interface SpendingPolicy {
-  readonly id: string;
-  readonly name: string;
-  readonly isActive: boolean;
-  readonly version: number;
-  readonly versionId: string;
-  readonly criteria: PolicyCriteria;
-  readonly createdBy: string;
-  readonly createdAt: string;
 }
 
 export interface DecisionEvent {
@@ -122,27 +106,6 @@ export interface HistoricalReplayResult {
   readonly explanation: string;
 }
 
-export interface PolicySimulationInput {
-  readonly agentId: string;
-  readonly amountMinor: string;
-  readonly currency: string;
-  readonly actionCategory: ActionCategory;
-}
-
-export type PolicySimulationStatus = "simulated" | "no_active_policy" | "unsupported_evaluator" | "invalid_input";
-
-export interface PolicySimulationResult {
-  readonly status: PolicySimulationStatus;
-  readonly hypothetical: true;
-  readonly evaluatorVersion: string;
-  readonly policy: { readonly id: string; readonly versionId: string; readonly version: number; readonly name: string } | null;
-  readonly request: PolicySimulationInput;
-  readonly outcome: PolicyOutcome | null;
-  readonly reasonCodes: readonly string[];
-  readonly limitComparisons: Readonly<Record<string, unknown>>;
-  readonly explanation: string;
-}
-
 type Client = import("pg").PoolClient;
 type CriteriaRow = Record<string, unknown>;
 type PolicyRow = { id: string; name: string; is_active: boolean; version: number; version_id: string; version_name: string; criteria: CriteriaRow; created_by: string; created_at: Date };
@@ -168,6 +131,16 @@ function criteriaFromJson(value: CriteriaRow): PolicyCriteria {
 function mapPolicy(row: PolicyRow): SpendingPolicy {
   return { id: row.id, name: row.name, isActive: row.is_active, version: row.version, versionId: row.version_id,
     criteria: criteriaFromJson(row.criteria), createdBy: row.created_by, createdAt: row.created_at.toISOString() };
+}
+
+// PostgreSQL locking reads apply UPDATE policies too. Operators and Auditors
+// can read policies but only Admin can update them. Serialize policy changes
+// and evaluations on a workspace key without giving readers write privileges.
+async function lockPolicy(client: Client, workspaceId: string, mode: "read" | "write") {
+  const sql = mode === "write"
+    ? "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))"
+    : "SELECT pg_advisory_xact_lock_shared(hashtextextended($1, 0))";
+  await client.query(sql, ["axiom:policy:" + workspaceId.toLowerCase()]);
 }
 
 const policySelect = `SELECT p.id, p.name, p.is_active, v.version, v.id AS version_id, v.policy_name AS version_name, v.criteria, v.created_by, v.created_at
@@ -235,44 +208,6 @@ export async function readDecision(client: Client, workspaceId: string, decision
   const events = eventRows.rows.map((item) => ({ id: item.id, type: item.event_type, actorUserId: item.actor_user_id, actorAgentId: item.actor_agent_id,
     reason: item.reason, details: item.details, occurredAt: item.created_at.toISOString() }));
   return mapDecision(row, evidence, events);
-}
-
-export function evaluatePolicy(criteria: PolicyCriteria, request: { amountMinor: string; currency: string; actionCategory: ActionCategory }): { outcome: PolicyOutcome; reasons: string[]; comparisons: Record<string, unknown> } {
-  const allowedCurrency = criteria.allowedCurrencies.includes(request.currency);
-  const allowedCategory = criteria.allowedCategories.includes(request.actionCategory);
-  const withinMaximum = BigInt(request.amountMinor) <= BigInt(criteria.maxAmountMinor);
-  const reviewRequired = criteria.reviewThresholdMinor !== null && BigInt(request.amountMinor) >= BigInt(criteria.reviewThresholdMinor);
-  const reasons: string[] = [];
-  if (!allowedCurrency) reasons.push("CURRENCY_NOT_ALLOWED");
-  if (!allowedCategory) reasons.push("ACTION_CATEGORY_NOT_ALLOWED");
-  if (!withinMaximum) reasons.push("AMOUNT_EXCEEDS_POLICY_LIMIT");
-  const outcome: PolicyOutcome = reasons.length ? "policy_denied" : reviewRequired ? "human_review_required" : "policy_allowed";
-  if (outcome === "human_review_required") reasons.push("HUMAN_REVIEW_THRESHOLD_MET");
-  if (outcome === "policy_allowed") reasons.push("WITHIN_POLICY_LIMITS");
-  return { outcome, reasons, comparisons: {
-    requestedAmountMinor: request.amountMinor, maximumAmountMinor: criteria.maxAmountMinor, withinMaximum,
-    currencyAllowed: allowedCurrency, actionCategoryAllowed: allowedCategory,
-    reviewThresholdMinor: criteria.reviewThresholdMinor, humanReviewRequired: reviewRequired,
-  } };
-}
-
-export const POLICY_EVALUATOR_VERSION = "axiom-policy-evaluator/1";
-const HISTORICAL_EVALUATOR_VERSION = POLICY_EVALUATOR_VERSION;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const MINOR_UNITS = /^[0-9]{1,38}$/;
-const CURRENCY = /^[A-Z]{3}$/;
-
-function validHistoricalCriteria(criteria: PolicyCriteria | null): boolean {
-  if (!criteria || !MINOR_UNITS.test(criteria.maxAmountMinor) || BigInt(criteria.maxAmountMinor) <= BigInt(0)) return false;
-  if (criteria.reviewThresholdMinor !== null && (!MINOR_UNITS.test(criteria.reviewThresholdMinor)
-    || BigInt(criteria.reviewThresholdMinor) > BigInt(criteria.maxAmountMinor))) return false;
-  if (criteria.allowedCurrencies.length < 1 || criteria.allowedCurrencies.length > 20
-    || criteria.allowedCurrencies.some((currency) => !CURRENCY.test(currency))
-    || new Set(criteria.allowedCurrencies).size !== criteria.allowedCurrencies.length) return false;
-  if (criteria.allowedCategories.length < 1 || criteria.allowedCategories.length > ACTION_CATEGORIES.length
-    || criteria.allowedCategories.some((category) => !ACTION_CATEGORIES.includes(category))
-    || new Set(criteria.allowedCategories).size !== criteria.allowedCategories.length) return false;
-  return true;
 }
 
 function stableReplayJson(value: unknown): string {
@@ -390,29 +325,6 @@ export function replayHistoricalDecision(decision: DecisionRecord): HistoricalRe
     explanation: matches ? "The recorded evaluation matches the historical replay." : "The recorded evaluation differs from the historical replay." };
 }
 
-export function simulateCurrentPolicy(policy: SpendingPolicy | null, input: PolicySimulationInput, evaluatorVersion = POLICY_EVALUATOR_VERSION): PolicySimulationResult {
-  const request = { ...input };
-  const base = {
-    hypothetical: true as const,
-    evaluatorVersion,
-    policy: policy ? { id: policy.id, versionId: policy.versionId, version: policy.version, name: policy.name } : null,
-    request,
-    reasonCodes: [] as readonly string[],
-    limitComparisons: {} as Readonly<Record<string, unknown>>,
-  };
-  if (!policy || !policy.isActive) return { ...base, status: "no_active_policy", outcome: null, explanation: "No active workspace policy is available for this hypothetical simulation." };
-  if (evaluatorVersion !== POLICY_EVALUATOR_VERSION) return { ...base, status: "unsupported_evaluator", outcome: null, explanation: "The configured policy evaluator is not supported for this simulation." };
-  try {
-    if (!UUID.test(input.agentId) || !MINOR_UNITS.test(input.amountMinor) || BigInt(input.amountMinor) <= BigInt(0)
-      || !CURRENCY.test(input.currency) || !ACTION_CATEGORIES.includes(input.actionCategory) || !validHistoricalCriteria(policy.criteria)) throw new Error("invalid simulation input");
-    const evaluation = evaluatePolicy(policy.criteria, input);
-    return { ...base, status: "simulated", outcome: evaluation.outcome, reasonCodes: evaluation.reasons, limitComparisons: evaluation.comparisons,
-      explanation: "Hypothetical result only. This simulation does not create, authorize, or execute a financial decision." };
-  } catch {
-    return { ...base, status: "invalid_input", outcome: null, explanation: "The hypothetical inputs or active policy criteria are invalid for simulation." };
-  }
-}
-
 export class PostgresDecisionLedgerRepository {
   constructor(private readonly rateLimiter = new PostgresRateLimiter()) {}
 
@@ -425,6 +337,7 @@ export class PostgresDecisionLedgerRepository {
 
   async savePolicy(principal: WorkspacePrincipal, input: PolicyInput): Promise<SpendingPolicy> {
     return withWorkspaceTransaction(principal, async (client) => {
+      await lockPolicy(client, principal.workspaceId, "write");
       let result = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 FOR UPDATE OF p`, [principal.workspaceId]);
       const current = result.rows[0];
       if (!current) {
@@ -461,6 +374,7 @@ export class PostgresDecisionLedgerRepository {
 
   async setPolicyActive(principal: WorkspacePrincipal, active: boolean): Promise<SpendingPolicy | null> {
     return withWorkspaceTransaction(principal, async (client) => {
+      await lockPolicy(client, principal.workspaceId, "write");
       const result = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 FOR UPDATE OF p`, [principal.workspaceId]);
       const policy = result.rows[0];
       if (!policy) return null;
@@ -493,7 +407,8 @@ export class PostgresDecisionLedgerRepository {
     return withWorkspaceTransaction(principal, async (client) => {
       const agent = await client.query("SELECT id FROM axiom.agents WHERE workspace_id = $1 AND id = $2 AND status = 'active'", [principal.workspaceId, input.agentId]);
       if (agent.rowCount !== 1) return null;
-      const result = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 AND p.is_active FOR SHARE OF p`, [principal.workspaceId]);
+      await lockPolicy(client, principal.workspaceId, "read");
+      const result = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 AND p.is_active`, [principal.workspaceId]);
       return simulateCurrentPolicy(result.rows[0] ? mapPolicy(result.rows[0]) : null, input);
     });
   }
@@ -590,7 +505,8 @@ export class PostgresDecisionLedgerRepository {
       const decision = await readDecision(client, principal.workspaceId, decisionId, true);
       if (!decision) return null;
       if (decision.status !== "submitted") return decision;
-      const policyResult = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 AND p.is_active FOR SHARE OF p`, [principal.workspaceId]);
+      await lockPolicy(client, principal.workspaceId, "read");
+      const policyResult = await client.query<PolicyRow>(`${policySelect} WHERE p.workspace_id = $1 AND p.is_active`, [principal.workspaceId]);
       const activePolicy = policyResult.rows[0];
       if (!activePolicy) throw new WorkspaceConflictError();
       const evaluation = evaluatePolicy(criteriaFromJson(activePolicy.criteria), decision);

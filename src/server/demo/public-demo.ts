@@ -38,11 +38,20 @@ export async function readPublicDemo() {
   const summary = await workspaces.getSummary(principal);
   if (!summary || summary.name !== DEMO_NAME) return null;
 
-  const [agents, policy, decisions] = await Promise.all([
+  const ledger = new PostgresDecisionLedgerRepository();
+  const [agents, policy, summaries] = await Promise.all([
     workspaces.listAgents(principal),
-    new PostgresDecisionLedgerRepository().getPolicy(principal),
-    new PostgresDecisionLedgerRepository().listDecisions(principal),
+    ledger.getPolicy(principal),
+    ledger.listDecisions(principal),
   ]);
+  // List rows omit evidence and event details. Refuse mixed provenance before reading either.
+  if (summaries.some(row => row.metadata.synthetic !== true)) return null;
+  const decisions = [];
+  for (const row of summaries) {
+    const full = await ledger.getDecision(principal, row.id);
+    if (!full) return null;
+    decisions.push(full);
+  }
   const visible = publicDecisions(decisions);
   if (!visible) return null;
 

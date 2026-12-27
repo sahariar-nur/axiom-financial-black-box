@@ -5,13 +5,22 @@
 
 AXIOM records what an agent proposed, which policy applied and who authorized the outcome, then lets an auditor check the record against a Stellar commitment.
 
-**[Explore the live synthetic ledger](https://axiom-financial-black-box-production.up.railway.app/demo)** · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
+**[Existing hosted synthetic ledger](https://axiom-financial-black-box-production.up.railway.app/demo)** · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
 
 ### Why keep a decision record?
 
 A transfer receipt can show what moved. It rarely captures the proposal, the policy in force or the review that preceded it. AXIOM keeps those decisions inspectable even when policy changes.
 
-The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The public demo reads existing synthetic records. Its local proof check and queued outbox are separate from the historical Testnet transaction below.
+The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The interactive lab runs entirely in the browser. The hosted ledger and the lab fixtures are separate from the historical Testnet anchor below.
+
+### Try it in three minutes
+
+1. Open `/demo`. Change the purchase from 1,250 to 3,000 or 5,001 USD and inspect the policy result.
+2. Open **Decision Autopsy** to compare a simulation with a recorded PostgreSQL test run.
+3. In **Break the Proof**, remove the accent from *café*. Compare both hashes, then restore the original.
+4. Open **Stellar Inspector** to check the historical anchor and the separate approval flows.
+
+[Run a scoped agent proposal locally](docs/PUBLIC_SETUP.md#run-the-agent-example) · [Inspect the public test vector](src/shared/public-vector.ts)
 
 ### How it works
 
@@ -49,10 +58,11 @@ git clone https://github.com/sahariar-nur/axiom-financial-black-box.git
 cd axiom-financial-black-box
 npm ci
 npm run proof:verify-chain -- --public
+npm run proof:verify-chain -- --gate
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The read-only check needs Testnet RPC history. It checks the event only. Private decision verification requires an export. For PostgreSQL, Auth0 and workspace membership, follow [public setup](docs/PUBLIC_SETUP.md).
+Open [the local lab](http://localhost:3000/demo). The read-only check needs Testnet RPC history. It checks the event only. Private decision verification requires an export. For PostgreSQL, Auth0 and workspace membership, follow [public setup](docs/PUBLIC_SETUP.md).
 
 ### Run the checks
 

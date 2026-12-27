@@ -1,3 +1,4 @@
+import { validAmountMinor } from "../../shared/policy";
 import "server-only";
 import { AuthorizationError } from "../auth/authorize";
 import { authorizeWorkspaceRequest, isVerifiedIdentity, type WorkspaceAuthorizationDependencies } from "../auth/request-authorization";
@@ -94,7 +95,6 @@ function validDescription(value: unknown): value is string {
 }
 function validStatus(value: unknown): value is AgentStatus { return value === "active" || value === "paused" || value === "archived"; }
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
-function validAmountMinor(value: unknown): value is string { return typeof value === "string" && /^[0-9]{1,38}$/.test(value) && BigInt(value) > BigInt("0"); }
 function validNonnegativeMinor(value: unknown): value is string { return typeof value === "string" && /^[0-9]{1,38}$/.test(value); }
 function validText(value: unknown, maxLength: number): value is string { return typeof value === "string" && value.normalize("NFC").trim().length > 0 && value.normalize("NFC").length <= maxLength && !CONTROL_CHARS.test(value); }
 function validMetadata(value: unknown): value is Readonly<Record<string, string | number | boolean>> {
