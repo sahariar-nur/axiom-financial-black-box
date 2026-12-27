@@ -126,6 +126,7 @@ footer{color:var(--ink);font-size:12px;margin-top:22px;gap:6px}
 .instrument{padding:clamp(18px,2vw,34px);border-radius:24px;background:#fbfffeeb;box-shadow:0 3px 10px #0d373509}
 .instrument p,.sample p{font-size:13px}
 .edit-link,.range-head{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:13px;color:var(--forest);font-weight:590}
+.edit-link{min-height:40px;margin-block:-8px}
 .range-head{margin:22px 0 0;font-weight:520;font-size:12px;flex-wrap:wrap;color:#365451}
 .entry{display:flex;align-items:baseline;gap:5px;margin:18px 0;font-size:clamp(32px,3.85vw,65px);line-height:1.2;font-weight:470}
 .entry input:not([type=checkbox]){flex:1;border:0;background:none;font-size:inherit;font-weight:inherit;padding:0;letter-spacing:-.06em;line-height:1.22;min-height:0}
