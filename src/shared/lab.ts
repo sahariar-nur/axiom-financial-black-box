@@ -49,3 +49,21 @@ export async function inspectEvidence(purpose: string) {
   const actual = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
   return { actual, canonical, matches: actual === vector.commitment };
 }
+
+/** The public form caps input at 10,000. Convert only these bounded values for rendering. */
+export function thresholdScale(result: NonNullable<ReturnType<typeof runLab>>) {
+  const { requestedAmountMinor, reviewThresholdMinor, maximumAmountMinor } = result.limitComparisons;
+  const ceiling = Math.max(Number(maximumAmountMinor) * 1.5, Number(requestedAmountMinor));
+  const position = (minor: unknown) => Number(minor) * 100 / ceiling;
+  return { point: position(requestedAmountMinor), review: position(reviewThresholdMinor), limit: position(maximumAmountMinor) };
+}
+
+export function compareBytes(reference: string, digest: string) {
+  if (![reference, digest].every(x => /^[0-9a-f]{64}$/.test(x))) throw new Error("Expected SHA-256 hex");
+  return Array.from({length:32},(_,i)=>{
+    const start=i*2;
+    const original=reference.slice(start,start+2);
+    const value=digest.slice(start,start+2);
+    return {original,value,changed:original!==value};
+  });
+}

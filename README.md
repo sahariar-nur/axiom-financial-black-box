@@ -5,7 +5,11 @@
 
 AXIOM records what an agent proposed, which policy applied and who authorized the outcome, then lets an auditor check the record against a Stellar commitment.
 
-**[Open the Decision Lab](https://sahariar-nur.github.io/axiom-financial-black-box/)** · [Deployed revision](https://sahariar-nur.github.io/axiom-financial-black-box/api/version.json) · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
+**[Open Governance overview](https://sahariar-nur.github.io/axiom-financial-black-box/)** · [Deployed revision](https://sahariar-nur.github.io/axiom-financial-black-box/api/version.json) · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
+
+![AXIOM governance overview with a synthetic purchase under human review](docs/governance.png)
+
+*Next.js workspace preview · Synthetic proposal · The public site runs the same dashboard without the protected server.*
 
 ### Why keep a decision record?
 
@@ -13,11 +17,11 @@ A transfer receipt can show what moved. It rarely captures the proposal, the pol
 
 The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The interactive lab runs entirely in the browser. The [original Railway demo](https://axiom-financial-black-box-production.up.railway.app/demo) serves an earlier synthetic ledger with an unverified deployment revision. Neither demo uses the historical anchor below for its proposals.
 
-### Try it in three minutes
+### Inspect a decision
 
-1. In the lab, change the purchase from 1,250 to 3,000 or 5,001 USD and inspect the policy result.
+1. Switch scenarios in **Overview**, then open **Decision Lab**. Set the purchase to 3,000 USD for human review or 5,001 USD for denial.
 2. Open **Decision Autopsy** to compare a simulation with a recorded PostgreSQL test run.
-3. In **Break the Proof**, remove the accent from *café*. Compare both hashes, then restore the original.
+3. In **Break the Proof**, remove the accent from *café*. Compare the 32 digest bytes, then restore the original.
 4. Open **Stellar Inspector** to check the historical anchor and the separate approval flows.
 
 [Run a scoped agent proposal locally](docs/PUBLIC_SETUP.md#run-the-agent-example) · [Inspect the public test vector](src/shared/public-vector.ts)
@@ -51,7 +55,7 @@ Compare the `AXIOM / anchor / 1` event with this commitment.
 
 ### Quickstart
 
-Use recent Git with SHA-256 repository support and Node.js 24 or newer. No credentials are needed for the landing page or public event check.
+Use recent Git with SHA-256 repository support and Node.js 24 or newer. No credentials are needed for the governance overview or public event check.
 
 ```sh
 git clone https://github.com/sahariar-nur/axiom-financial-black-box.git

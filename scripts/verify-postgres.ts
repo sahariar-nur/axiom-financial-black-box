@@ -513,6 +513,45 @@ async function main(): Promise<void> {
       await credentials.revoke(adminPrincipal, agentA, credential.id);
       assert.equal((await send()).status, 401);
       recordPass("revoked agent cannot replay a previous request");
+
+      // Observe actual lock contention instead of inferring ordering from a timer.
+      const blocker = adminDb;
+      const keyName = "axiom:policy:" + workspaceA.toLowerCase();
+      const simulate = () => ledger.simulatePolicy({ ...identity(userB), workspaceId: workspaceA, role: "operator" },
+        { agentId: agentA, currency: "USD", amountMinor: "300000", actionCategory: "purchase" });
+      async function waitForBlockedPolicyQuery() {
+        for (let i = 0; i < 100; i++) {
+          const waiting = await blocker.query(`SELECT 1 FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event = 'advisory'
+              AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`);
+          if (waiting.rowCount) return;
+          await new Promise(resolve => setTimeout(resolve, 25));
+        }
+        throw new Error("Policy query did not wait for its workspace lock");
+      }
+
+      await blocker.query("BEGIN");
+      try {
+        await blocker.query("SELECT pg_advisory_xact_lock_shared(hashtextextended($1, 0))", [keyName]);
+        assert.equal((await simulate())?.policy?.version, 1);
+        const edit = ledger.savePolicy(adminPrincipal, { ...policy, name: "Revised procurement" });
+        try { await waitForBlockedPolicyQuery(); }
+        finally { await blocker.query("COMMIT"); }
+        assert.equal((await edit).version, 2);
+      } catch (error) {
+        await blocker.query("ROLLBACK");
+        throw error;
+      }
+      recordPass("shared policy reads coexist and block an Admin edit until commit");
+
+      await blocker.query("BEGIN");
+      await blocker.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [keyName]);
+      const pendingRead = simulate();
+      try { await waitForBlockedPolicyQuery(); }
+      finally { await blocker.query("ROLLBACK"); }
+      assert.equal((await pendingRead)?.policy?.version, 2);
+      assert.equal((await ledger.getDecision(adminPrincipal, id))?.policyVersion, 1);
+      recordPass("exclusive policy lock releases on rollback and prior decisions retain their pinned version");
     } finally {
       await getPool().end();
     }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { MotionController } from "@/components/motion-controller";
+import "@/components/foundation.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,18 +14,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F1115",
-  colorScheme: "dark",
+  themeColor: "#F4F5F7",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>
-        <div className="scroll-sentinel" data-scroll-sentinel aria-hidden="true" />
-        {children}
-        <MotionController />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

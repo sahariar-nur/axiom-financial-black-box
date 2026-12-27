@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inspectEvidence, originalPurpose, policy, runLab } from "../../shared/lab";
+import { thresholdScale, compareBytes, inspectEvidence, originalPurpose, policy, runLab } from "../../shared/lab";
 import { validBundle } from "../../shared/public-vector";
 import { evaluatePolicy } from "../db/postgres-decision-ledger-repository";
 import { recomputeCommitment } from "../crypto/commitment-protocol";
@@ -52,4 +52,33 @@ test("malformed public evidence cannot produce a valid state", async () => {
   for (const purpose of ["", " ", "café\n", "a".repeat(49), "<script>", "\u0000"]) {
     await assert.rejects(inspectEvidence(purpose));
   }
+});
+
+test("displayed positions track the evaluated minor units, including both boundaries", () => {
+  for (const amount of ["0.01", "2999.99", "3000", "5000", "5000.01", "6400", "10000"]) {
+    const result = runLab(amount, "USD", "purchase");
+    assert.ok(result);
+    const {point, review, limit} = thresholdScale(result);
+    assert.ok(point > 0 && point <= 100);
+    assert.equal(point >= review, result.limitComparisons.humanReviewRequired);
+    assert.equal(point <= limit, result.limitComparisons.withinMaximum);
+    assert.equal(point === review, amount === "3000");
+    assert.equal(point === limit, amount === "5000");
+  }
+  assert.deepEqual(runLab("1250","EUR","purchase")?.reasonCodes, ["CURRENCY_NOT_ALLOWED"]);
+  assert.deepEqual(runLab("1250","USD","transfer")?.reasonCodes, ["ACTION_CATEGORY_NOT_ALLOWED"]);
+});
+
+test("fingerprint marks exactly the changed bytes, including offsets zero and 31", async () => {
+  const reference = validBundle().commitment;
+  const edit = (await inspectEvidence("cafe")).actual;
+  const compared = compareBytes(reference, edit);
+  assert.equal(compared.length, 32);
+  assert.equal(compared.map(b => b.value).join(""), edit);
+  assert.equal(compared.filter(b => b.changed).length, 32);
+  assert.equal(compareBytes(reference, reference).some(b => b.changed), false);
+  const partial = "ff" + reference.slice(2, 62) + "ff";
+  assert.deepEqual(compareBytes(reference, partial).flatMap((b,i) => b.changed ? [i] : []), [0,31]);
+  assert.throws(() => compareBytes(reference, "0".repeat(63)));
+  assert.throws(() => compareBytes("zz".repeat(32), edit));
 });

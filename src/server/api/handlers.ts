@@ -459,6 +459,12 @@ export function createApiHandlers(dependencies: ApiHandlerDependencies) {
         const principal = await authorizeWorkspaceRequest(request, workspaceId, "integrity:read", dependencies);
         if (!UUID.test(decisionId)) return json(404, { error: "not_found" });
         const commitment = await dependencies.commitmentRepository.getForDecision(principal, decisionId);
+        // The dashboard can distinguish a visible decision awaiting preparation
+        // from an unknown decision. Preserve the default resource lookup's 404.
+        if (!commitment && new URL(request.url).searchParams.get("optional") === "1"
+          && await dependencies.decisionLedgerRepository.getDecision(principal, decisionId)) {
+          return json(200, { commitment: null });
+        }
         return commitment ? json(200, { commitment }) : json(404, { error: "not_found" });
       } catch (error) { return failure(error); }
     },

@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 if (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== revision) throw new Error("Checkout revision mismatch");
@@ -16,23 +16,26 @@ const result = await build({
       createRoot(document.querySelector("#root")).render(<DecisionLab revision="${revision}" />);`,
     resolveDir: process.cwd(), loader: "tsx",
   },
-  bundle: true, platform: "browser", jsx: "automatic", minify: true,
+  loader: { ".woff2": "file" }, bundle: true, platform: "browser", jsx: "automatic", minify: true,
   outfile: "out/lab.js", metafile: true, write: false,
 });
 for (const file of Object.keys(result.metafile.inputs)) {
-  if (!/^(?:node_modules\/(?:react|react-dom|scheduler)\/|src\/(?:shared\/|components\/decision-lab\.)|<stdin>)/.test(file)) {
+  if (!/^(?:node_modules\/(?:react|react-dom|scheduler)\/|src\/(?:shared\/|components\/(?:decision-lab\.(?:tsx|css)|frame\.tsx|foundation\.css|ledger-block\.tsx|inter-latin\.woff2)$)|<stdin>)/.test(file)) {
     throw new Error("Unexpected lab dependency: " + file);
   }
 }
 mkdirSync("out/api/version", { recursive: true });
 for (const file of result.outputFiles) writeFileSync(file.path, file.contents);
+writeFileSync("out/icon.svg",readFileSync("src/app/icon.svg"));
+writeFileSync("out/notices.txt",readFileSync("docs/THIRD_PARTY_NOTICES.md"));
 const version = JSON.stringify({ revision, scope: "public-lab" });
 writeFileSync("out/api/version.json", version);
 writeFileSync("out/api/version/index.html", version);
 writeFileSync("out/index.html", `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>AXIOM — Decision Lab</title><link rel="stylesheet" href="./lab.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<link rel="icon" href="./icon.svg">
+<title>AXIOM — Financial Black Box for AI</title><link rel="stylesheet" href="./lab.css">
 <script defer src="./lab.js"></script></head>
 <body class="ax-public"><div id="root"><p>Loading AXIOM…</p><noscript>Enable JavaScript for local verification.</noscript></div></body></html>`);

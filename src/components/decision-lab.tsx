@@ -1,63 +1,127 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { examples, inspectEvidence, originalPurpose, policy, proposal, runLab } from "../shared/lab";
+import { examples, inspectEvidence, originalPurpose, policy, proposal, runLab, compareBytes, thresholdScale } from "../shared/lab";
 import type { ActionCategory } from "../shared/policy";
 import { validBundle } from "../shared/public-vector";
 import { anchor, gateContract, gateFlows } from "../shared/testnet-evidence";
 import type { PublicDemo } from "../server/demo/public-demo";
+import { Frame, Mark } from "./frame";
+import { LedgerBlock } from "./ledger-block";
+import "./foundation.css";
 import "./decision-lab.css";
 
 const source = "https://github.com/sahariar-nur/axiom-financial-black-box";
 const explorer = "https://stellar.expert/explorer/testnet/";
-const sections = ["Decision Lab", "Decision Autopsy", "Break the Proof", "Stellar Inspector"];
-const titles = ["Test a financial decision.", "Trace the decision.", "Change one fact.", "Inspect the anchor."];
-const summaries = [
-  "Choose a scenario or edit the proposal. The same policy engine used in the workspace evaluates every change.",
-  "Inspect each stage and see where this simulation stops. No one has approved or signed it.",
-  "Edit a public test record and watch its cryptographic fingerprint change. This example is unanchored.",
-  "Check a historical Testnet event independently. It belongs to a different record from the lab and proof experiment.",
-];
+const pages = [
+  ["overview", "Overview", "Governance overview", "Evaluate agent spending proposals and verify the evidence behind decisions."],
+  ["lab", "Decision Lab", "Decision Lab", "Test a proposal against the active policy. Changes stay in this browser."],
+  ["trace", "Decision Autopsy", "Decision Autopsy", "Trace the current simulation and compare it with a recorded test run."],
+  ["proof", "Break the Proof", "Break the Proof", "Inspect an unanchored public test vector. Each edit recomputes the commitment locally."],
+  ["stellar", "Stellar Inspector", "Stellar Inspector", "Historical Testnet evidence from separate transactions. No live RPC query."],
+] as const;
+type Page = typeof pages[number][0];
+type Result = ReturnType<typeof runLab>;
+type Valid = NonNullable<Result>;
 const verdicts = {
-  policy_allowed: ["Allowed", "Within policy. No human approval required.", "green"],
-  policy_denied: ["Denied", "A policy rule failed. Human review cannot override it.", "red"],
-  human_review_required: ["Review required", "An authenticated Operator must decide. No approval has been given.", "amber"],
+  policy_allowed: ["Allowed", "All rules pass. No human approval required.", "good", "check"],
+  policy_denied: ["Denied", "A policy rule failed. Human review cannot override it.", "bad", "close"],
+  human_review_required: ["Review required", "An authenticated Operator must decide. No approval has been given.", "review", "clock"],
 } as const;
+const fixtures = [examples[0], examples[2], examples[1]];
+const money = (minor: string | number) => (Number(minor) / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const maximum = policy.criteria.maxAmountMinor;
+const threshold = policy.criteria.reviewThresholdMinor;
+const vector = validBundle();
+
+function Status({ result }: {result: Result}) {
+  if (!result?.outcome) return <strong className="bad">Invalid input</strong>;
+  const [label,,tone,symbol] = verdicts[result.outcome];
+  return <span className={"flag " + tone}><Mark name={symbol} size={15}/>{label}</span>;
+}
+
+function Threshold({ result }: {result: Valid}) {
+  const { review, limit, point } = thresholdScale(result);
+  const label = "Request " + money(result.request.amountMinor) + " " + result.request.currency
+    + ". USD review from " + money(threshold) + ", maximum " + money(maximum) + ".";
+  return <div className="scale">
+    <svg width="100%" height="62" role="img" aria-label={label}>
+      <defs><pattern id="ticks" width="6" height="36" patternUnits="userSpaceOnUse">
+        <path stroke="white" strokeWidth="2" d="M0 0V36"/>
+      </pattern></defs>
+      <rect x="0" y="14" width="100%" height="32" fill="var(--red)"/>
+      <rect x="0" y="14" width={limit+"%"} height="32" fill="var(--amber)"/>
+      <rect x="0" y="14" width={review+"%"} height="32" fill="var(--green)"/>
+      <rect y="14" width="100%" height="32" fill="url(#ticks)"/>
+      {[review,limit].map(x=><line key={x} x1={x+"%"} x2={x+"%"} y1="7" y2="54" stroke="var(--ink)" strokeDasharray="2 2"/>)}
+      <g className="pointer" style={{transform:"translateX("+point+"%)"}}>
+        <line x1="0" x2="0" y1="6" y2="53" stroke="white" strokeWidth="6"/>
+        <line x1="0" x2="0" y1="6" y2="53" stroke="var(--ink)" strokeWidth="2"/>
+        <circle cx="0" cy="7" r="5" stroke="white" strokeWidth="2" fill="var(--ink)"/>
+      </g>
+    </svg>
+    <div className="scale-key"><span>Below review<b>&lt; ${money(threshold)}</b></span>
+      <span>Review from<b>${money(threshold)}</b></span><span>Maximum<b>${money(maximum)}</b></span></div>
+    {result.request.currency !== "USD" && <p>USD limits only. No currency conversion is applied.</p>}
+  </div>;
+}
+
+function Presets({choose, selected}: {choose: (value: string)=>void; selected: string}) {
+  return <div className="presets">{fixtures.map(f=><button key={f.name} aria-pressed={selected===f.amount} onClick={()=>choose(f.amount)}>{f.name}</button>)}</div>;
+}
+
+function AnchorTile({open}: {open: ()=>void}) {
+  return <section className="anchor-tile">
+    <div className="line"><h2><Mark name="stellar" size={22}/>Stellar Testnet</h2><span className="small">Historical</span></div>
+    <LedgerBlock/>
+    <div className="anchor-meta"><span><Mark name="check" size={16}/>Anchor verified</span>
+      <strong>Ledger {anchor.ledger.toLocaleString("en-US")}</strong></div>
+    <button className="jump" onClick={open}>Inspect transaction <Mark name="arrow"/></button>
+  </section>;
+}
+
+function Overview({result, choose, selected, go}: {
+  result: Result; choose: (v: string)=>void; selected: string; go: (id: Page)=>void;
+}) {
+  return <div className="overview grid">
+    <section className="panel overview-main">
+      <div className="line"><h2>Policy evaluation</h2><span className="mono">{policy.name} v{policy.version}</span></div>
+      <Presets choose={choose} selected={selected}/>
+      {result?.outcome ? <>
+        <div className="line amount" role="status"><strong>{money(result.request.amountMinor)} <small>{result.request.currency}</small></strong><Status result={result}/></div>
+        <Threshold result={result}/>
+      </> : <p role="alert">Invalid proposal. Choose a preset or edit the amount in Decision Lab.</p>}
+      <button className="jump" onClick={()=>go("lab")}>Edit proposal <Mark name="arrow"/></button>
+    </section>
+    <AnchorTile open={()=>go("stellar")}/>
+    <section className="panel flow">
+      <div className="line"><h2>Decision path</h2><span className="small">Simulation</span></div>
+      <ol>
+        <li><Mark name="agent"/><div><b>Agent proposal</b><p>{proposal.purpose}</p></div></li>
+        <li><Mark name="lab"/><div><b>Policy check</b><p>{result?.outcome ? verdicts[result.outcome][0] : "Waiting for valid input"}</p></div></li>
+        <li><Mark name="lock"/><div><b>Human authorization</b><p>{result?.outcome ? verdicts[result.outcome][1] : "Not evaluated"}</p></div></li>
+      </ol>
+      <button className="jump" onClick={()=>go("trace")}>Decision Autopsy <Mark name="arrow"/></button>
+    </section>
+    <section className="panel sample">
+      <div className="line"><h2>Evidence integrity</h2><Mark name="proof"/></div>
+      <p>Separate, unanchored test vector</p>
+      <Fingerprint digest={vector.commitment}/>
+      <span className="small">SHA-256 · 32 bytes</span>
+      <button className="jump" onClick={()=>go("proof")}>Break the Proof <Mark name="arrow"/></button>
+    </section>
+  </div>;
+}
 
 function Field({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="ax-field"><span>{title}</span><div>{children}</div></div>;
+  return <div className="datum"><span>{title}</span><div>{children}</div></div>;
 }
 
 function Rule({ ok, children }: { ok: boolean; children: ReactNode }) {
-  return <li><span className={ok ? "ax-good" : "ax-bad"} aria-label={ok ? "Pass" : "Fail"} role="img">{ok ? "✓" : "×"}</span>{children}</li>;
+  return <li><span className={ok ? "good" : "bad"} aria-label={ok ? "Pass" : "Fail"} role="img">{ok ? "✓" : "×"}</span>{children}</li>;
 }
 
-type Result = ReturnType<typeof runLab>;
 
-function Verdict({ result }: { result: Result }) {
-  if (!result?.outcome) return <div className="ax-card" role="status"><h2>Check the amount</h2><p>Enter 0.01 to 10000 with up to two decimal places. No decision has been made.</p></div>;
-  const [name, detail, color] = verdicts[result.outcome];
-  const rules = result.limitComparisons;
-  const usage = Number(result.request.amountMinor) / Number(policy.criteria.maxAmountMinor) * 100;
-  return <article className={"ax-card ax-verdict ax-" + color}>
-    <div className="ax-line"><span className="ax-label">Policy result</span><span className="ax-stamp">Procurement · v{policy.version}</span></div>
-    <div className="ax-reading">
-      <div className="ax-gauge">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" />
-          <circle cx="50" cy="50" r="44" pathLength="100" strokeDasharray={Math.min(usage, 100) + " 100"} transform="rotate(-90 50 50)" /></svg>
-        <b>{usage < 0.1 ? "<0.1" : Number(usage.toFixed(1))}%</b><small>of limit</small>
-      </div>
-      <div role="status"><h2>{name}</h2><p>{detail}</p></div>
-    </div>
-    <ul className="ax-rules">
-      <Rule ok={!!rules.actionCategoryAllowed}>Action must be a purchase</Rule>
-      <Rule ok={!!rules.currencyAllowed}>Currency must be USD</Rule>
-      <Rule ok={!!rules.withinMaximum}>Maximum of 5,000.00 USD</Rule>
-      <li><span aria-hidden="true">↗</span>Review from 3,000.00 USD if all rules pass</li>
-    </ul>
-    <div className="ax-foot">Ephemeral · No stored evidence or payment</div>
-  </article>;
-}
 
 function Autopsy({ result }: { result: Result }) {
   if (!result?.outcome) return <p role="status">Return to Decision Lab and enter a valid proposal.</p>;
@@ -73,73 +137,18 @@ function Autopsy({ result }: { result: Result }) {
     ["Stellar anchor", "Unanchored", "No Testnet transaction was submitted for this proposal."],
     ["Independent verification", "Unavailable", "There is no exported decision or chain event for this simulation."],
   ];
-  return <article className="ax-card ax-stages"><h2>Proposal lifecycle</h2><p>Expand each step for its evidence.</p>
+  return <article className="panel stages"><h2>Proposal lifecycle</h2><p>Simulation only · No signed or persisted decision.</p>
     {stages.map(([label, state, explanation], i) => <details key={label} open={i === 2}>
       <summary><small>0{i + 1}</small>{label}<span>{state}</span></summary><p>{explanation}</p>
     </details>)}
   </article>;
 }
 
-function BreakProof() {
-  const [purpose, setPurpose] = useState(originalPurpose);
-  const [check, setCheck] = useState<{ input: string; result?: Awaited<ReturnType<typeof inspectEvidence>>; error?: string }>();
-  useEffect(() => {
-    let current = true;
-    inspectEvidence(purpose).then(result => { if (current) setCheck({ input: purpose, result }); },
-      error => { if (current) setCheck({ input: purpose, error: error instanceof Error ? error.message : "Verification unavailable." }); });
-    return () => { current = false; };
-  }, [purpose]);
-  const checked = check?.input === purpose ? check : null;
-  const result = checked?.result;
-  return <div className="ax-grid">
-    <article className="ax-card"><span className="ax-label">Public test vector · v1</span>
-      <h2>Evidence editor</h2><p>Original purpose: café · 2.50 USD · Purchase</p>
-      <label>Request purpose<input value={purpose} maxLength={48} onChange={e => setPurpose(e.target.value)} /></label>
-      <div className="ax-tools"><button onClick={() => setPurpose("cafe")}>Remove accent</button>
-        <button onClick={() => setPurpose(originalPurpose)}>Restore original</button></div>
-      <details><summary>Original synthetic record</summary><pre>{JSON.stringify(JSON.parse(validBundle().canonicalRecord), null, 2)}</pre></details>
-      <details><summary>Canonical bytes and public salt</summary><p>RFC 8785 · UTF-8 · Salt (base64url)</p>
-        <code>{validBundle().saltBase64Url}</code><pre>{result?.canonical ?? "No valid input"}</pre></details>
-    </article>
-    <article className="ax-card">
-      <span className="ax-label">SHA-256 · In your browser</span>
-      <h2 role="status" className={!result ? "" : result.matches ? "ax-good" : "ax-bad"}>
-        {!checked ? "Checking…" : checked.error ? "Cannot verify" : result?.matches ? "Commitment matches" : "Mismatch detected"}</h2>
-      {checked?.error && <p role="alert">{checked.error}</p>}
-      <Field title="Original commitment"><code>{validBundle().commitment}</code></Field>
-      <Field title="Recomputed commitment"><code>{result?.actual ?? "Unavailable"}</code></Field>
-      <p>The same domain, salt and canonical record produce the same digest. A match checks integrity against this reference. It cannot prove that the purchase happened.</p>
-    </article>
-  </div>;
-}
 
-function Inspector() {
-  return <div className="ax-grid">
-    <article className="ax-card"><span className="ax-label">Stellar Testnet · Historical</span>
-      <h2 className="ax-good">Anchor event verified</h2>
-      <p>RPC check on 27 Dec 2026 · SUCCESS · Ledger {anchor.ledger.toLocaleString("en-US")}</p>
-      <Field title="Contract ID"><a href={explorer + "contract/" + anchor.contractId}>{anchor.contractId} ↗</a></Field>
-      <Field title="Transaction hash"><a href={explorer + "tx/" + anchor.transactionHash}>{anchor.transactionHash} ↗</a></Field>
-      <Field title={"Event · AXIOM / anchor / " + anchor.protocol}><code>{anchor.commitment}</code></Field>
-      <p>Anyone can submit a commitment. Inclusion alone cannot establish authorship or factual truth.</p>
-      <Field title="Recheck from a local clone"><code>npm run proof:verify-chain -- --public</code></Field>
-    </article>
-    <article className="ax-card"><span className="ax-label">Independent contract</span><h2>Human approval gate</h2>
-      <p>Historical Testnet flows with distinct signing roles. These events do not authorize workspace proposals.</p>
-      <Field title="Contract ID"><a href={explorer + "contract/" + gateContract}>{gateContract} ↗</a></Field>
-      {gateFlows.map(flow => <details key={flow.requestId}><summary>Submit → Review → {flow.events[2][0]}</summary>
-        <Field title="Request ID"><code>{flow.requestId}</code></Field><Field title="Commitment"><code>{flow.commitment}</code></Field>
-        {flow.events.map(([status, ledger, hash]) => <Field key={hash} title={status + " · Ledger " + ledger}>
-          <a href={explorer + "tx/" + hash}>{hash} ↗</a></Field>)}</details>)}
-      <Field title="Recheck both transition sequences"><code>npm run proof:verify-chain -- --gate</code></Field>
-      <p>Checks require retained Testnet RPC history. This view makes no live network claim.</p>
-    </article>
-  </div>;
-}
 
 function RecordedExample() {
-  return <article className="ax-card">
-    <span className="ax-label">Separate example · Recorded test run</span>
+  return <article className="panel">
+    <span className="small">PostgreSQL · Separate recorded test</span>
     <h2>Operator approval</h2>
     <p>A scoped agent submitted a synthetic 3,800.00 USD purchase to a disposable PostgreSQL workspace. The verifier supplied test identities for the human roles.</p>
     <Field title="Procurement v1 · History (UTC)">
@@ -165,8 +174,8 @@ function RecordedLedger() {
     return () => abort.abort();
   }, []);
   if (!data) return <p role="status">{data === undefined ? "Loading recorded decisions…" : "No configured synthetic ledger is available. The local simulation still works."}</p>;
-  return <article className="ax-card">
-    <span className="ax-label">Separate records · Read only</span><h2>{data.workspace.name}</h2>
+  return <article className="panel">
+    <span className="small">Separate records · Read only</span><h2>{data.workspace.name}</h2>
     {data.agents.map(agent => <p key={agent.name}>{agent.name} · {agent.status} · {agent.description}</p>)}
     {data.policy && <p>Current policy: {data.policy.name} v{data.policy.version} · Maximum {data.policy.criteria.maxAmountMinor} minor units · Review from {data.policy.criteria.reviewThresholdMinor ?? "disabled"} · {data.policy.criteria.allowedCurrencies.join(", ")}</p>}
     <p>{data.anchors.confirmed} confirmed · {data.anchors.pending} queued, pending or submitted</p>
@@ -186,57 +195,182 @@ function RecordedLedger() {
   </article>;
 }
 
-export function DecisionLab({ revision, home }: { revision?: string; home?: ReactNode }) {
-  const [step, setStep] = useState(0);
-  const [amount, setAmount] = useState(examples[0].amount);
-  const [currency, setCurrency] = useState("USD");
-  const [action, setAction] = useState<ActionCategory>("purchase");
-  const heading = useRef<HTMLHeadingElement>(null);
-  const result = runLab(amount, currency, action);
-  function next() {
-    setStep((step + 1) % sections.length);
-    heading.current?.focus();
+
+
+function Copy({value, label}: {value: string; label: string}) {
+  const [note, setNote] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(()=>()=>clearTimeout(timer.current), []);
+  async function copy(){
+    try { await navigator.clipboard.writeText(value); setNote("Copied"); }
+    catch { setNote("Select text to copy"); }
+    clearTimeout(timer.current);
+    timer.current=setTimeout(()=>setNote(""),2400);
   }
-  return <main className="ax-lab">
-    <header><div className="ax-wrap ax-line">
-      <div className="ax-brand"><svg viewBox="0 0 48 44" width="32" aria-hidden="true">
-        <path d="M0 42 24 0l24 42H37L24 19 11 42Z" fill="currentColor"/><path d="m17 42 7-12 7 12Z" fill="#008064"/></svg>AXIOM</div>
-      <div className="ax-line"><span className="ax-safe">Synthetic · No payments</span><a href={source}>Source ↗</a></div>
-    </div></header>
-    <div className="ax-wrap">
-      <nav aria-label="Verification journey">{sections.map((label, i) =>
-        <button key={label} aria-pressed={i === step} onClick={() => setStep(i)}><small>0{i + 1}</small>{label}</button>)}</nav>
-      <div className="ax-title"><h1 ref={heading} tabIndex={-1}>{titles[step]}</h1><p>{summaries[step]}</p></div>
-      <div key={step} className="ax-enter">
-        {step === 0 && <div className="ax-grid">
-          <article className="ax-card">
-            <div className="ax-line"><span className="ax-label">Agent proposal</span><span className="ax-stamp">Synthetic agent · 01</span></div>
-            <h2>{proposal.purpose}</h2>
-            <div className="ax-options" role="group" aria-label="Scenarios">
-              {examples.map(({ name, amount: value }) => <button key={name} aria-pressed={value === amount && currency === "USD" && action === "purchase"}
-                onClick={() => { setAmount(value); setAction("purchase"); setCurrency("USD"); }}>{name}</button>)}
-            </div>
-            <div className="ax-inputs">
-              <label>Amount<input inputMode="decimal" maxLength={8} value={amount} aria-invalid={!result} onChange={e => setAmount(e.target.value)}/></label>
-              <label>Currency<select value={currency} onChange={e => setCurrency(e.target.value)}><option>USD</option><option>EUR</option></select></label>
-              <label>Action<select value={action} onChange={e => setAction(e.target.value as ActionCategory)}><option value="purchase">Purchase</option><option value="transfer">Transfer</option></select></label>
-            </div>
-            <div className="ax-foot">QUOTE-042 · Synthetic reference · No AI model connected</div>
-            <details><summary>Inspect agent request</summary><pre>{result ? JSON.stringify({ ...proposal, amountMinor: result.request.amountMinor, currency, actionCategory: action }, null, 2) : "Invalid proposal"}</pre></details>
-          </article>
-          <Verdict result={result}/>
-        </div>}
-        {step === 1 && <div className="ax-grid"><Autopsy result={result}/><div className="ax-stack"><RecordedExample/>{!revision && <RecordedLedger/>}</div></div>}
-        {step === 2 && <BreakProof/>}
-        {step === 3 && <Inspector/>}
-      </div>
-      <div className="ax-line ax-bottom">
-        <span>0{step + 1} / 04 · {step === 0 ? "Changes stay in this browser" : sections[step]}</span>
-        <button className="ax-next" onClick={next}>{step === 3 ? "Back to Decision Lab" : sections[step + 1]} <span aria-hidden="true">→</span></button>
-      </div>
-      <footer className="ax-line"><span>AXIOM · Financial Black Box for AI</span>
-        {revision ? <a href={source + "/commit/" + revision}>Source revision · {revision.slice(0, 10)} ↗</a> : home}
-      </footer>
+  return <button className="copy" onClick={copy} aria-label={"Copy "+label+(note?" · "+note:"")} title={"Copy "+label}>
+    <Mark name={note==="Copied"?"check":"copy"} size={16}/><span role="status">{note}</span>
+  </button>;
+}
+
+function Data({label, value, link}: {label: string; value: string; link?: string}) {
+  return <div className="datum"><div className="line"><span className="small">{label}</span><Copy label={label} value={value}/></div>
+    {link ? <a href={explorer+link+value} target="_blank" rel="noreferrer"><code>{value}</code> <Mark name="out" size={14}/></a> : <code>{value}</code>}
+  </div>;
+}
+
+function Fingerprint({digest, reference=digest}: {digest:string;reference?:string}){
+  const bytes=compareBytes(reference,digest);
+  return <div className="bytes" aria-hidden="true">{bytes.map((byte,i)=>
+    <span className={byte.changed?"different":""} key={i} title={"Byte "+(i+1)+" · "+byte.original+" → "+byte.value}>{byte.value}</span>)}</div>;
+}
+
+function BreakProof() {
+  const [purpose, setPurpose] = useState(originalPurpose);
+  const [check, setCheck] = useState<{ input: string; result?: Awaited<ReturnType<typeof inspectEvidence>>; error?: string }>();
+  useEffect(() => {
+    let current = true;
+    inspectEvidence(purpose).then(result => { if (current) setCheck({ input: purpose, result }); },
+      () => { if (current) setCheck({ input: purpose, error: "Use 1–48 letters, numbers, spaces or simple punctuation. Web Crypto requires HTTPS or localhost." }); });
+    return () => { current = false; };
+  }, [purpose]);
+  const checked = check?.input === purpose ? check : null;
+  const result = checked?.result;
+  const changed = result && compareBytes(vector.commitment,result.actual).filter(b=>b.changed).length;
+  return <section className="panel">
+    <div className="editor">
+      <div><h2>Evidence editor</h2><p>Original purpose <b>café</b> · 2.50 USD purchase</p></div>
+      <label>Request purpose<input value={purpose} maxLength={48} onChange={e=>setPurpose(e.target.value)}/></label>
+      <div className="actions"><button className="primary" onClick={()=>setPurpose("cafe")}>Remove accent</button>
+        <button className="secondary" onClick={()=>setPurpose(originalPurpose)}><Mark name="reset" size={15}/>Restore original</button></div>
     </div>
-  </main>;
+    <div className={"comparison "+(!result?"":result.matches?"good":"bad")} role="status">
+      <h2><Mark name={!result?"clock":result.matches?"proof":"close"}/>{!checked?"Checking…":checked.error?"Cannot verify":result?.matches?"Commitment matches":"Mismatch detected"}</h2>
+      {result && <b>{changed} of 32 bytes differ</b>}
+    </div>
+    {checked?.error && <p role="alert">{checked.error}</p>}
+    <div className="pair">
+      <div><Data label="Original commitment" value={vector.commitment}/><Fingerprint digest={vector.commitment}/></div>
+      <div><Data label="Recomputed commitment" value={result?.actual ?? "Unavailable"}/>
+        {result && <Fingerprint digest={result.actual} reference={vector.commitment}/>}</div>
+    </div>
+    <p>Each cell represents one SHA-256 byte. Underlined bytes differ from the original. A match confirms integrity against this reference. It cannot establish that a purchase happened.</p>
+    <details><summary>Original synthetic record</summary><pre>{JSON.stringify(JSON.parse(vector.canonicalRecord),null,2)}</pre></details>
+    <details><summary>Canonical bytes and public salt</summary><Data label="Public salt · base64url" value={vector.saltBase64Url}/>
+      <h3>RFC 8785 · UTF-8</h3><pre>{result?.canonical ?? "Unavailable"}</pre></details>
+  </section>;
+}
+
+function Inspector(){
+  return <div className="stack">
+    <section className="panel anchor-details">
+      <div className="line"><h2><Mark name="stellar" size={24}/>Stellar Testnet</h2><span className="good flag"><Mark name="check"/>Anchor event verified</span></div>
+      <div className="facts">{[["RPC check","27 Dec 2026"],["Transaction","SUCCESS"],["Ledger",anchor.ledger.toLocaleString("en-US")],["Anchor protocol","v"+anchor.protocol]].map(([key,val])=>
+        <div key={key}><span className="small">{key}</span><strong>{val}</strong></div>)}</div>
+      <Data label="Anchor contract ID" value={anchor.contractId} link="contract/"/>
+      <Data label="Transaction hash" value={anchor.transactionHash} link="tx/"/>
+      <Data label={"Event commitment · AXIOM / anchor / "+anchor.protocol} value={anchor.commitment}/>
+      <p>This event records inclusion of a commitment. It does not establish authorship or verify the current simulation.</p>
+      <Data label="Recheck anchor" value="npm run proof:verify-chain -- --public"/>
+    </section>
+    <section className="panel">
+      <h2><Mark name="trace"/>Human approval gate</h2>
+      <p>Independent contract · Historical signer transitions do not authorize workspace proposals.</p>
+      <Data label="Approval contract ID" value={gateContract} link="contract/"/>
+      {gateFlows.map(flow=><details key={flow.requestId}><summary>Submitted → Under review → {flow.events[2][0]}</summary>
+        <Data label="Request ID" value={flow.requestId}/><Data label="Gate commitment" value={flow.commitment}/>
+        <ol className="steps">{flow.events.map(([status,ledger,hash],i)=>
+          <li key={hash}><b>{["Requester","Reviewer","Approver"][i]} · {status}</b>
+            <Data label={"Transaction · Ledger "+ledger} value={hash} link="tx/"/></li>)}</ol>
+      </details>)}
+      <Data label="Recheck both sequences" value="npm run proof:verify-chain -- --gate"/>
+      <p>These commands need retained Testnet RPC history. Unavailable history leaves the fresh check unverified.</p>
+    </section>
+  </div>;
+}
+
+function Evaluation({result}:{result:Result}) {
+  if (!result?.outcome) return <section className="panel" role="alert"><h2>Check the amount</h2><p>Enter 0.01 to 10,000 with up to two decimal places. No result has been calculated.</p></section>;
+  const rules=result.limitComparisons;
+  return <section className="panel">
+    <div className="line"><h2>Policy evaluation</h2><span className="mono">{policy.name} v{policy.version}</span></div>
+    <div role="status"><div className="line amount"><strong>{money(result.request.amountMinor)} <small>{result.request.currency}</small></strong><Status result={result}/></div>
+      <p>{verdicts[result.outcome][1]}</p></div>
+    <Threshold result={result}/>
+    <ul className="rules">
+      <Rule ok={!!rules.actionCategoryAllowed}>Purchase only</Rule>
+      <Rule ok={!!rules.currencyAllowed}>USD only</Rule>
+      <Rule ok={!!rules.withinMaximum}>At or below ${money(maximum)}</Rule>
+    </ul>
+    <Field title="Reason codes"><code>{result.reasonCodes.join(" · ")}</code></Field>
+    <p>Review starts at ${money(threshold)} if all rules pass. No request is stored.</p>
+  </section>;
+}
+
+export function DecisionLab({revision, initial="overview"}:{revision?:string;initial?:Page}) {
+  const [page,setPage]=useState<Page>(initial);
+  const [amount,setAmount]=useState(examples[0].amount);
+  const [currency,setCurrency]=useState("USD");
+  const [action,setAction]=useState<ActionCategory>("purchase");
+  const heading=useRef<HTMLHeadingElement>(null);
+  const [,label,title,summary]=pages.find(item=>item[0]===page)!;
+  const result=runLab(amount,currency,action);
+  const selected=currency==="USD"&&action==="purchase"?amount:"";
+  function choose(value:string){setAmount(value);setCurrency("USD");setAction("purchase");}
+  useEffect(()=>{
+    const update=()=>{
+      if (location.hash==="#content") return;
+      const target=pages.find(p=>p[0]===location.hash.slice(1));
+      setPage(target?.[0]??initial);
+      requestAnimationFrame(()=>{
+        heading.current?.focus({preventScroll:true});
+        window.scrollTo(0,0);
+      });
+    };
+    if(location.hash) update();
+    window.addEventListener("hashchange",update);
+    return ()=>window.removeEventListener("hashchange",update);
+  },[initial]);
+  function go(id: Page){ location.hash=id; }
+  const navigation=<nav aria-label="Governance">
+    {pages.map(([id,text],index)=><div key={id}>
+      {(index===0||index===3)&&<div className="group">{index===0?"Governance":"Verification"}</div>}
+      <a href={"#"+id} aria-current={page===id?"page":undefined}><Mark name={id}/>{text}</a>
+    </div>)}
+  </nav>;
+  return <Frame navigation={navigation}
+    context={<><Mark name="layers"/><b>Public workspace</b><Mark name="next" size={14}/><span>{label}</span></>}
+    tools={<div className="tools"><span className="demo-tag">Synthetic data</span><span>No payments</span></div>}
+    footer={<>
+      <div className="rail-note"><Mark name="lock" size={16}/>Browser sandbox<p>No AI model connected. No funds move.</p></div>
+      {!revision && <><a href="/dashboard"><Mark name="lock"/>Protected workspace</a><a href="/design-system"><Mark name="layers"/>Design system</a></>}
+      <a href={source}><Mark name="code"/>Source code <Mark name="out" size={14}/></a>
+      {revision && <a className="revision" href={source+"/commit/"+revision}>Revision · {revision.slice(0,10)}</a>}
+    </>}>
+    <div className="title">
+      <div><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{summary}</p></div>
+      {page==="overview" && <button className="primary" onClick={()=>go("lab")}><Mark name="lab"/>Decision Lab<Mark name="arrow" size={16}/></button>}
+      {page==="lab" && <button className="primary" onClick={()=>go("trace")}>Trace decision <Mark name="arrow"/></button>}
+    </div>
+    <div className="enter" key={page}>
+      {page==="overview" && <Overview {...{result,choose,selected,go}}/>}
+      {page==="lab" && <div className="grid lab">
+        <section className="panel">
+          <div className="line"><h2><Mark name="agent"/>Agent proposal</h2><span className="mono">QUOTE-042</span></div>
+          <p>{proposal.purpose}</p>
+          <Presets {...{choose,selected}}/>
+          <label>Amount<input inputMode="decimal" value={amount} maxLength={8} aria-invalid={!result} onChange={e=>setAmount(e.target.value)}/></label>
+          <div className="pair">
+            <label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option>USD</option><option>EUR</option></select></label>
+            <label>Action<select value={action} onChange={e=>setAction(e.target.value as ActionCategory)}><option value="purchase">Purchase</option><option value="transfer">Transfer</option></select></label>
+          </div>
+          <details><summary>Inspect agent request</summary><pre>{result?JSON.stringify({...proposal,...result.request},null,2):"Invalid proposal"}</pre></details>
+        </section>
+        <Evaluation result={result}/>
+      </div>}
+      {page==="trace" && <div className="grid"><Autopsy result={result}/><div className="stack"><RecordedExample/>{!revision&&<RecordedLedger/>}</div></div>}
+      {page==="proof" && <BreakProof/>}
+      {page==="stellar" && <Inspector/>}
+    </div>
+    <footer>AXIOM · The Financial Black Box for AI<span>Public simulation · No payments or AI model</span></footer>
+  </Frame>;
 }

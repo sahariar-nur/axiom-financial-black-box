@@ -54,7 +54,7 @@ With migrations applied and only runtime settings available to Next.js, start th
 npm run dev
 ```
 
-Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public landing and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the Decision Lab and run the local verifier and tests. There is no anonymous dashboard mode or shared Auditor credential.
+Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public overview and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the Decision Lab and run the local verifier and tests. There is no anonymous dashboard mode or shared Auditor credential.
 
 ## Verification
 
@@ -102,4 +102,4 @@ For a self-contained test without an Auth0 session, `npm run db:verify-postgres`
 
 ## Public Decision Lab
 
-Open `/demo` locally without configuring credentials. The four interactive panels run in the browser. The Next.js page can also read the configured synthetic ledger. To package only the public component, use `node scripts/build-public-lab.mjs` from a clean checkout and serve `out/` on localhost or HTTPS for Web Crypto. GitHub Pages hosts only that static artifact with its Git revision. No protected API, session, database or signer is deployed there.
+Open `/demo` locally without configuring credentials. The overview and four inspection tools run in the browser. The Next.js page can also read the configured synthetic ledger. To package only the public component, use `node scripts/build-public-lab.mjs` from a clean checkout and serve `out/` on localhost or HTTPS for Web Crypto. GitHub Pages hosts only that static artifact with its Git revision. No protected API, session, database or signer is deployed there.

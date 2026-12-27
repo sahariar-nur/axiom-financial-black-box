@@ -570,3 +570,15 @@ test("Operator can perform only status operations; Auditor cannot update agents 
   assert.equal((await auditor.createAgent(auditorCreate, workspaceA)).status, 403);
   assert.equal((await auditor.updateWorkspaceSettings(patchRequest(), workspaceA)).status, 403);
 });
+
+test("optional commitment lookup preserves authorization and the default missing-resource response", async () => {
+  const request = new Request(workspaceRequest().url + "?optional=1");
+  const { handlers } = setup({ role: "auditor" });
+  assert.equal((await handlers.getDecisionCommitment(workspaceRequest(), workspaceA, decisionId)).status, 404);
+  const result = await handlers.getDecisionCommitment(request, workspaceA, decisionId);
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), { commitment: null });
+  assert.equal((await handlers.getDecisionCommitment(request, workspaceA, "invalid")).status, 404);
+  assert.equal((await setup({ identity: null }).handlers.getDecisionCommitment(request, workspaceA, decisionId)).status, 401);
+  assert.equal((await setup({ memberWorkspace: workspaceB }).handlers.getDecisionCommitment(request, workspaceA, decisionId)).status, 403);
+});

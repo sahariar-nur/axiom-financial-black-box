@@ -88,14 +88,19 @@ export function DecisionLedger({ workspaceId, mode, decisionId }: { workspaceId:
         const result = await api<{ decisions: Decision[] }>(`${base}/decisions`); setDecisions(result.decisions);
       } else if (mode === "new" || mode === "simulate") {
         const result = await api<{ agents: Agent[] }>(`${base}/agents`); setAgents(result.agents.filter((item) => item.status === "active"));
-        if (!agentId && result.agents[0]) setAgentId(result.agents.find((item) => item.status === "active")?.id ?? "");
+        setAgentId(current => result.agents.some(item => item.id === current && item.status === "active")
+          ? current : result.agents.find(item => item.status === "active")?.id ?? "");
       } else if (mode === "detail") {
         const result = await api<{ decision: Decision }>(`${base}/decisions/${encodeURIComponent(decisionId ?? "")}`); setDecision(result.decision);
         setReviewReason(result.decision.humanReason ?? "");
-        const commitmentResponse = await fetch(`${base}/decisions/${encodeURIComponent(decisionId ?? "")}/commitment`, { cache: "no-store" });
-        if (commitmentResponse.ok) setCommitment((await commitmentResponse.json() as { commitment: Commitment }).commitment);
-        else if (commitmentResponse.status === 404) setCommitment(null);
-        else throw new Error("Unable to load commitment status.");
+        // Migration 0007 permits commitments only for these two outcomes.
+        if (["policy_allowed", "authorized"].includes(result.decision.status)) {
+          const commitmentResponse = await fetch(`${base}/decisions/${encodeURIComponent(decisionId ?? "")}/commitment?optional=1`, { cache: "no-store" });
+          if (commitmentResponse.ok) setCommitment((await commitmentResponse.json() as { commitment: Commitment | null }).commitment);
+          else throw new Error("Unable to load commitment status.");
+        } else {
+          setCommitment(null);
+        }
         const replayResponse = await fetch(base + "/decisions/" + encodeURIComponent(decisionId ?? "") + "/replay", { cache: "no-store" });
         if (replayResponse.ok) setReplay((await replayResponse.json() as { replay: HistoricalReplay }).replay);
         else throw new Error("Unable to load historical replay.");
@@ -110,7 +115,7 @@ export function DecisionLedger({ workspaceId, mode, decisionId }: { workspaceId:
       }
       setLoadState("ready");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load decision data."); setLoadState("error"); }
-  }, [agentId, base, decisionId, mode]);
+  }, [base, decisionId, mode]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -196,17 +201,13 @@ export function DecisionLedger({ workspaceId, mode, decisionId }: { workspaceId:
   if (loadState === "error") return <section className="management-state" role="alert"><h2>Decision ledger unavailable</h2><p>{message}</p><button className="button button--outline" onClick={() => void load()}>Try again</button></section>;
   if (!workspace) return null;
 
-  const title = mode === "list" ? "Decision ledger" : mode === "new" ? "Submit financial request" : mode === "simulate" ? "Current Policy Simulation" : mode === "policy" ? "Spending policy" : "Decision details";
+  const title = mode === "list" ? "Decision ledger" : mode === "new" ? "Submit financial request" : mode === "simulate" ? "Policy simulation" : mode === "policy" ? "Spending policy" : "Decision details";
   const back = `/dashboard/workspaces/${workspaceId}/decisions`;
   return <>
     <div className="workspace-breadcrumb"><Link href="/dashboard">Workspaces</Link><span>/</span><Link href={`/dashboard/workspaces/${workspaceId}`}>{workspace.name}</Link><span>/</span><strong>{title}</strong></div>
     <div className="workspace-title-row"><div><p className="eyebrow">{workspace.role.toUpperCase()} ACCESS</p><h1>{title}</h1><p className="workspace-subtitle">Financial governance records only. AXIOM does not execute payments.</p></div>
-      {mode === "list" && <div className="management-actions"><Link className="button button--outline" href={`${back}/simulate`}>Current Policy Simulation</Link>{workspace.role !== "auditor" && <Link className="button button--primary" href={`${back}/new`}>New request</Link>}</div>}
+      {mode === "list" && <div className="management-actions"><Link className="button button--outline" href={`${back}/simulate`}>Policy simulation</Link>{workspace.role !== "auditor" && <Link className="button button--primary" href={`${back}/new`}>New request</Link>}</div>}
     </div>
-    <nav className="management-tabs" aria-label="Workspace sections">
-      <Link href={`/dashboard/workspaces/${workspaceId}`}>Workspace</Link><Link href={`/dashboard/workspaces/${workspaceId}/agents`}>Agents</Link>
-      <Link href={back}>Decision ledger</Link><Link href={`${back}/simulate`}>Simulation</Link><Link href={`/dashboard/workspaces/${workspaceId}/policy`}>Policy</Link>
-    </nav>
     {message && <p className="management-message" role="status">{message}</p>}
     {mode === "list" && (decisions.length === 0 ? <section className="management-state"><h2>No financial requests</h2><p>Submitted requests, policy evaluations, and human decisions will appear here. An unevaluated request is never presented as approved.</p>{workspace.role !== "auditor" && <Link className="button button--primary" href={`${back}/new`}>Submit first request</Link>}</section> : <div className="management-grid">{decisions.map((item) => <article className="management-card" key={item.id}><div className="management-card-heading"><h2>{item.agentName}</h2><span className="agent-status">{item.status.replaceAll("_", " ")}</span></div><p>{item.amountMinor} {item.currency} minor units · {item.actionCategory}</p><p>{item.purpose}</p><p className="management-id">Submitted {new Date(item.createdAt).toLocaleString()}</p><Link className="text-link" href={`${back}/${item.id}`}>Open decision details →</Link></article>)}</div>)}
     {mode === "new" && (workspace.role === "auditor" ? <section className="management-state"><h2>Read-only access</h2><p>Auditors can inspect decision records but cannot submit requests.</p></section> : <form className="management-form" onSubmit={(event) => void submitRequest(event)}>
@@ -222,7 +223,7 @@ export function DecisionLedger({ workspaceId, mode, decisionId }: { workspaceId:
       </>}
     </form>)}
     {mode === "simulate" && <>
-      <section className="management-card"><h2>Hypothetical evaluation only</h2><p>Current Policy Simulation evaluates hypothetical inputs against the currently active workspace policy. It is not historical replay, does not create a decision, and does not authorize or execute spending.</p></section>
+      <section className="management-card"><h2>Hypothetical evaluation only</h2><p>Policy simulation evaluates hypothetical inputs against the currently active workspace policy. It is not historical replay, does not create a decision, and does not authorize or execute spending.</p></section>
       <form className="management-form" onSubmit={(event) => void runSimulation(event)}>
         {agents.length === 0 ? <section className="management-state"><h2>No active agent</h2><p>An active registered agent is required as the request context for simulation.</p></section> : <>
           <label className="field"><span>Registered agent context</span><select required value={agentId} onChange={(event) => setAgentId(event.target.value)}>{agents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>

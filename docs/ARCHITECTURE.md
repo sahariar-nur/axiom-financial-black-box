@@ -23,12 +23,13 @@
 | Session and permissions | `src/proxy.ts`, `src/server/auth/`, `src/server/api/handlers.ts` |
 | Transactions and lifecycle | `src/server/db/workspace-transaction.ts`, `postgres-decision-ledger-repository.ts`, `db/migrations/` |
 | Proof and reconciliation | `src/server/crypto/`, `src/server/db/postgres-commitment-repository.ts`, `postgres-outbox-worker.ts`, `src/server/stellar/testnet-anchor.ts` |
+| Shared UI | `src/components/frame.tsx` and `foundation.css` serve the public and protected routes. `src/app/dashboard/layout.tsx` uses the authenticated workspace routes. |
 | Public projection | `src/server/demo/public-demo.ts` → `src/app/api/demo/route.ts` → `src/app/demo/page.tsx` |
 | Contracts | [Testnet references and recovery boundaries](STELLAR.md) |
 
 ## Public verification
 
-The lab imports the same policy evaluator and bounded amount validator as the server. Scenarios are ephemeral. Changing a field cannot save or authorize a request. The timeline includes a separate synthetic PostgreSQL verifier run. Its queued job was discarded with the disposable cluster. The public proof experiment uses the repository's independent-verifier test vector and its explicitly public salt. Never substitute a workspace export.
+The Next.js root opens the governance overview. The `/demo` route opens Decision Lab. GitHub Pages uses the same component with hash navigation and no protected server. The lab imports the same policy evaluator and bounded amount validator as the server. Scenarios are ephemeral. Changing a field cannot save or authorize a request. The timeline includes a separate synthetic PostgreSQL verifier run. Its queued job was discarded with the disposable cluster. The public proof experiment uses the repository's independent-verifier test vector and its explicitly public salt. Never substitute a workspace export.
 
 The two historical approval sequences can be checked with `npm run proof:verify-chain -- --gate`. This checks network, transaction, ledger, contract address, topic, request ID, status and commitment. The host application has no binding between Auth0 membership and the gate's fixed Stellar signer addresses. A historical event cannot authorize a new request.
 
@@ -37,3 +38,5 @@ The two historical approval sequences can be checked with `npm run proof:verify-
 A GitHub Pages deployment contains only the browser laboratory and source metadata in `api/version.json`. The full Next.js application uses `/api/version` with Railway, Vercel or Render Git metadata. A missing or malformed revision returns null. Always compare with the provider record.
 
 Keep runtime PostgreSQL credentials separate from migrations. Use a direct connection for session-level migration locks. Requests use the same checked-out client throughout each transaction, transaction-local roles and workspace settings. Policy evaluation uses a shared transaction advisory lock keyed by workspace. Admin writes take its exclusive counterpart. This avoids requiring policy UPDATE visibility for a read under RLS. No hosted worker or signing process is installed by the lab deployment.
+
+The authenticated decision detail view requests `GET .../decisions/{id}/commitment?optional=1`. An authorized reader receives a null commitment for an existing decision awaiting preparation. The default lookup and unknown decisions retain their 404 response.
