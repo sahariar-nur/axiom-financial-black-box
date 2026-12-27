@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { examples, inspectEvidence, originalPurpose, policy, proposal, runLab, compareBytes, thresholdScale } from "../shared/lab";
 import type { ActionCategory } from "../shared/policy";
 import { validBundle } from "../shared/public-vector";
@@ -321,15 +321,19 @@ export function DecisionLab({revision, initial="overview"}:{revision?:string;ini
       if (location.hash==="#content") return;
       const target=pages.find(p=>p[0]===location.hash.slice(1));
       setPage(target?.[0]??initial);
-      requestAnimationFrame(()=>{
-        heading.current?.focus({preventScroll:true});
-        window.scrollTo(0,0);
-      });
     };
     if(location.hash) update();
     window.addEventListener("hashchange",update);
     return ()=>window.removeEventListener("hashchange",update);
   },[initial]);
+  // Focus the committed view so keyboard users hear the new title.
+  const previousPage = useRef(page);
+  useLayoutEffect(() => {
+    if (previousPage.current === page) return;
+    previousPage.current = page;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [page]);
   function go(id: Page){ location.hash=id; }
   const navigation=<nav aria-label="Governance">
     {pages.map(([id,text],index)=><div key={id}>

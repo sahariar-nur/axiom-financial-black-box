@@ -26,8 +26,10 @@ for (const file of Object.keys(result.metafile.inputs)) {
 }
 mkdirSync("out/api/version", { recursive: true });
 for (const file of result.outputFiles) writeFileSync(file.path, file.contents);
-writeFileSync("out/icon.svg",readFileSync("src/app/icon.svg"));
-writeFileSync("out/notices.txt",readFileSync("docs/THIRD_PARTY_NOTICES.md"));
+// Match the committed text on Windows checkouts using core.autocrlf.
+for (const [target, source] of [["icon.svg", "src/app/icon.svg"], ["notices.txt", "docs/THIRD_PARTY_NOTICES.md"]]) {
+  writeFileSync("out/" + target, readFileSync(source, "utf8").replaceAll("\r\n", "\n"));
+}
 const version = JSON.stringify({ revision, scope: "public-lab" });
 writeFileSync("out/api/version.json", version);
 writeFileSync("out/api/version/index.html", version);
