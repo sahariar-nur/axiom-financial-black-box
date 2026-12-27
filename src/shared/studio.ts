@@ -27,7 +27,7 @@ export const studioModels = {
 } as const;
 
 // No names, addresses, identifiers or free-form suffixes may reach a provider.
-const purposes = new Set([
+export const studioPurposes: ReadonlySet<string> = new Set([
   "annual design software", "annual design software subscription", "design software",
   "software", "software licenses", "software renewal", "software subscription",
   "cloud hosting", "cloud storage", "cloud infrastructure", "hosting", "web hosting",
@@ -45,11 +45,11 @@ export function validateStudioInstruction(input: unknown): StudioProposal | null
     .replace(/^(?:please |i want to |i need to )/, "").replace(/\.$/, "");
   const first = /^(spend|pay|purchase|buy|transfer|send) (.+?) (?:on|for|to) (.+)$/.exec(text);
   const last = /^(purchase|buy|renew|pay for) (.+?) (?:for|at|costing) (.+)$/.exec(text);
-  const match = first && purposes.has(first[3]) ? first : last;
+  const match = first && studioPurposes.has(first[3]) ? first : last;
   if (!match) return null;
   const purpose = match === first ? match[3] : match[2];
   const money = amount.exec(match === first ? match[2] : match[3]);
-  if (!money || !purposes.has(purpose)) return null;
+  if (!money || !studioPurposes.has(purpose)) return null;
 
   const value = money[2] ?? money[3];
   if (!/^(?:0|[1-9]\d{0,4}|[1-9]\d?,\d{3})(?:\.\d{1,2})?$/.test(value)) return null;

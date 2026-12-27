@@ -102,6 +102,7 @@ test("Groq gets only validated text, synthetic schema, bounded tokens and no too
       assert.equal(data.model, "openai/gpt-oss-20b");
       assert.equal(data.max_completion_tokens, 512);
       assert.equal(data.response_format.json_schema.strict, true);
+      assert.ok(data.response_format.json_schema.schema.properties.purpose.enum.includes("cloud hosting"));
       assert.equal(data.tools, undefined);
       assert.equal(init?.redirect, "error");
       return groq(expected);
@@ -205,4 +206,11 @@ test("PostgreSQL role and fixed-window counters persist across calls and rollbac
 test("blank model settings in the environment template select only the configured provider default", () => {
   assert.equal(readStudioConfig({...env, GROQ_MODEL: ""})?.model, "openai/gpt-oss-20b");
   assert.equal(readStudioConfig({...env, AXIOM_AI_PROVIDER: "gemini", GEMINI_MODEL: "", GEMINI_API_KEY: "test"})?.model, "gemini-3.1-flash-lite");
+});
+
+test("a plausible but different purpose cannot replace the requested item", async () => {
+  const response = await handleStudio(request({ instruction: studioExamples[2] }), config, {
+    ...deps, send: async () => groq({ ...expected, amountMinor: "640000", purpose: "hosting" }),
+  });
+  assert.equal(response.status, 502);
 });
