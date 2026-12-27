@@ -5,17 +5,17 @@
 
 AXIOM records what an agent proposed, which policy applied and who authorized the outcome, then lets an auditor check the record against a Stellar commitment.
 
-**[Existing hosted synthetic ledger](https://axiom-financial-black-box-production.up.railway.app/demo)** · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
+**[Open the Decision Lab](https://sahariar-nur.github.io/axiom-financial-black-box/)** · [Deployed revision](https://sahariar-nur.github.io/axiom-financial-black-box/api/version.json) · [Setup](docs/PUBLIC_SETUP.md) · [Testnet evidence](docs/STELLAR.md)
 
 ### Why keep a decision record?
 
 A transfer receipt can show what moved. It rarely captures the proposal, the policy in force or the review that preceded it. AXIOM keeps those decisions inspectable even when policy changes.
 
-The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The interactive lab runs entirely in the browser. The hosted ledger and the lab fixtures are separate from the historical Testnet anchor below.
+The protected workspace supports agent credentials, policy simulation, review, historical replay and private proof export. The interactive lab runs entirely in the browser. The [original Railway demo](https://axiom-financial-black-box-production.up.railway.app/demo) serves an earlier synthetic ledger with an unverified deployment revision. Neither demo uses the historical anchor below for its proposals.
 
 ### Try it in three minutes
 
-1. Open `/demo`. Change the purchase from 1,250 to 3,000 or 5,001 USD and inspect the policy result.
+1. In the lab, change the purchase from 1,250 to 3,000 or 5,001 USD and inspect the policy result.
 2. Open **Decision Autopsy** to compare a simulation with a recorded PostgreSQL test run.
 3. In **Break the Proof**, remove the accent from *café*. Compare both hashes, then restore the original.
 4. Open **Stellar Inspector** to check the historical anchor and the separate approval flows.

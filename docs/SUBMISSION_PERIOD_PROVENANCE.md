@@ -4,6 +4,6 @@ The original project records predate the public Git history. Auth0, PostgreSQL, 
 
 - December 18–23, 2026 — Local engineering records describe policy, credential, proof, deployment and Testnet checks. The historical anchor predates public release.
 - December 23–24 — Public repository, verification workflow, setup and preliminary evidence published.
-- December 27 — Reconciliation, public data projection, event verification, deployment metadata and reproducibility work. See the Git diff for exact changes.
+- December 27 — Reconciliation, public data projection, event verification, deployment metadata and reproducibility work. Later changes the same day added the browser Decision Lab, approval-event checks, agent example, PostgreSQL role regression tests and static lab deployment. See the Git diff for exact changes.
 
 OpenAI Codex assisted with engineering, documentation and verification. No AI model is connected to the application. Prior records remain in Git history. No claim is made that earlier work qualifies under the [event rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules).

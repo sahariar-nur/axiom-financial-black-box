@@ -1,6 +1,6 @@
 # Public setup
 
-AXIOM is a browser website with a same-origin Next.js backend. A reproducible local run needs the developer's own PostgreSQL instance and Auth0 Regular Web Application configuration. The repository does not contain credentials, a shared database, or a credentials-manager dependency. The public `/demo` route is enabled only when the operator supplies two IDs for an already seeded synthetic workspace; it does not create data and it never bypasses Auth0 for the protected workspace.
+The public [Decision Lab](https://sahariar-nur.github.io/axiom-financial-black-box/) also runs locally at `/demo` without credentials. Its optional read-only ledger requires two IDs for a seeded synthetic workspace. The protected Next.js workspace requires PostgreSQL and an Auth0 Regular Web Application you control. The repository includes no credentials or shared database.
 
 ## Prerequisites
 
@@ -54,7 +54,7 @@ With migrations applied and only runtime settings available to Next.js, start th
 npm run dev
 ```
 
-Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public landing and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the hosted synthetic `/demo` link in the README and run the local verifier/tests; there is no credentials-free local dashboard mode and no approved Auditor credential in the repository.
+Open `http://localhost:3000`. The protected workspace requires a valid Auth0 session mapped to an active AXIOM identity and workspace membership. The public landing and design-system routes do not require a database or Auth0 session. The local clone has no seed data or Auth0 tenant. A judge who does not supply those external resources can use the Decision Lab and run the local verifier and tests. There is no anonymous dashboard mode or shared Auditor credential.
 
 ## Verification
 
